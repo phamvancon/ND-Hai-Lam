@@ -423,10 +423,22 @@
 
             <!-- TAB 5: LẮP ĐẶT & BẢO HÀNH -->
             <section id="tab-warranty" class="tab-content hidden space-y-4">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 class="font-bold text-slate-900">Theo Dõi Lịch Lắp Đặt Kỹ Thuật &amp; Bảo Hành Điện Tử (24 Tháng)</h3>
-                        <p class="text-xs text-slate-500">Tự động kích hoạt bảo hành từ ngày xuất hóa đơn cho toàn bộ khóa thông minh và camera.</p>
+                        <h3 class="font-bold text-slate-900">Bảng Phân Công Nhân Viên Kỹ Thuật Lắp Đặt &amp; Bảo Hành (24 Tháng)</h3>
+                        <p class="text-xs text-slate-500">Điều phối kỹ thuật viên phụ trách từng công trình, theo dõi ngày hẹn lắp và kích hoạt bảo hành điện tử.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filter-warranty-tech" onchange="renderWarrantyTable()" class="text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white outline-none">
+                            <option value="ALL">Tất cả kỹ thuật viên</option>
+                        </select>
+                        <select id="filter-warranty-status" onchange="renderWarrantyTable()" class="text-xs sm:text-sm border border-slate-300 rounded-xl px-3 py-2 bg-white outline-none">
+                            <option value="ALL">Tất cả trạng thái</option>
+                            <option value="Chờ lắp đặt">Chờ lắp đặt</option>
+                            <option value="Đang thi công">Đang thi công</option>
+                            <option value="Đã lắp xong">Đã lắp xong</option>
+                            <option value="Đang bảo hành">Đang bảo hành / Sửa chữa</option>
+                        </select>
                     </div>
                 </div>
 
@@ -437,10 +449,13 @@
                                 <th class="row-index">#</th>
                                 <th>Mã HĐ</th>
                                 <th>Khách Hàng &amp; SĐT</th>
-                                <th>Thiết Bị Đã Lắp</th>
+                                <th>Thiết Bị Lắp Đặt</th>
+                                <th class="w-48">Kỹ Thuật Viên Phụ Trách</th>
+                                <th class="w-36">Ngày Hẹn Lắp</th>
+                                <th class="w-44">Ghi Chú Kỹ Thuật</th>
                                 <th>Hạn Bảo Hành</th>
-                                <th class="text-center">Tiến Độ Lắp Đặt</th>
-                                <th class="text-center">Cập Nhật</th>
+                                <th class="text-center">Tiến Độ</th>
+                                <th class="text-center">Thao Tác</th>
                             </tr>
                         </thead>
                         <tbody id="warranty-table-body"></tbody>
@@ -451,37 +466,60 @@
             <!-- TAB 6: QUẢN TRỊ HỆ THỐNG -->
             <section id="tab-settings" class="tab-content hidden space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Thông tin pháp lý công ty -->
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                        <h3 class="font-bold text-base text-slate-900 flex items-center gap-2 border-b pb-3">
-                            <i data-lucide="building-2" class="w-5 h-5 text-emerald-600"></i> Thông Tin Pháp Lý Công Ty (In Trên Hóa Đơn)
-                        </h3>
-                        <form onsubmit="saveCompanySettings(event)" class="space-y-3 text-sm">
-                            <div>
-                                <label class="font-semibold text-slate-600 text-xs">Tên Doanh Nghiệp</label>
-                                <input type="text" id="set-comp-name" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-600">
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
+                    <!-- Cột 1: Thông tin công ty & Danh sách Kỹ thuật viên -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-base text-slate-900 flex items-center gap-2 border-b pb-3">
+                                <i data-lucide="building-2" class="w-5 h-5 text-emerald-600"></i> Thông Tin Pháp Lý Công Ty (In Trên Hóa Đơn)
+                            </h3>
+                            <form onsubmit="saveCompanySettings(event)" class="space-y-3 text-sm">
                                 <div>
-                                    <label class="font-semibold text-slate-600 text-xs">Mã Số Thuế (MST)</label>
-                                    <input type="text" id="set-comp-mst" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 font-mono-num outline-none focus:border-emerald-600">
+                                    <label class="font-semibold text-slate-600 text-xs">Tên Doanh Nghiệp</label>
+                                    <input type="text" id="set-comp-name" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-600">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="font-semibold text-slate-600 text-xs">Mã Số Thuế (MST)</label>
+                                        <input type="text" id="set-comp-mst" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 font-mono-num outline-none focus:border-emerald-600">
+                                    </div>
+                                    <div>
+                                        <label class="font-semibold text-slate-600 text-xs">Hotline / Zalo</label>
+                                        <input type="text" id="set-comp-phone" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 font-mono-num outline-none focus:border-emerald-600">
+                                    </div>
                                 </div>
                                 <div>
-                                    <label class="font-semibold text-slate-600 text-xs">Hotline / Zalo</label>
-                                    <input type="text" id="set-comp-phone" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 font-mono-num outline-none focus:border-emerald-600">
+                                    <label class="font-semibold text-slate-600 text-xs">Địa Chỉ Trụ Sở</label>
+                                    <input type="text" id="set-comp-address" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-600">
                                 </div>
-                            </div>
-                            <div>
-                                <label class="font-semibold text-slate-600 text-xs">Địa Chỉ Trụ Sở</label>
-                                <input type="text" id="set-comp-address" required class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-600">
-                            </div>
-                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm">
-                                Lưu Thông Tin Công Ty
-                            </button>
-                        </form>
+                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-sm">
+                                    Lưu Thông Tin Công Ty
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Quản lý Nhân Viên Kỹ Thuật -->
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                            <h3 class="font-bold text-base text-slate-900 flex items-center gap-2 border-b pb-3">
+                                <i data-lucide="hard-hat" class="w-5 h-5 text-blue-600"></i> Đội Ngũ Kỹ Thuật Viên Lắp Đặt &amp; Bảo Hành
+                            </h3>
+                            <form onsubmit="handleAddTechnician(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-sm">
+                                <div class="sm:col-span-5">
+                                    <input type="text" id="new-tech-name" required placeholder="Tên kỹ thuật viên..." class="w-full border border-slate-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-600">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <input type="text" id="new-tech-phone" required placeholder="SĐT liên hệ..." class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono-num outline-none focus:border-emerald-600">
+                                </div>
+                                <div class="sm:col-span-3">
+                                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-xs sm:text-sm">
+                                        + Thêm Thợ
+                                    </button>
+                                </div>
+                            </form>
+                            <div id="technicians-list-container" class="space-y-2 max-h-52 overflow-y-auto"></div>
+                        </div>
                     </div>
 
-                    <!-- Đổi mã PIN Admin & Sao lưu -->
+                    <!-- Cột 2: Quyền Firebase, Đổi PIN, Backup & Reset Dữ Liệu -->
                     <div class="space-y-6">
                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
                             <h3 class="font-bold text-base text-slate-900 flex items-center gap-2 border-b pb-3">
@@ -522,6 +560,32 @@ service cloud.firestore {
                                     <i data-lucide="upload" class="w-4 h-4"></i> Khôi Phục Từ File
                                     <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
                                 </label>
+                            </div>
+                        </div>
+
+                        <!-- Trung Tâm Reset Dữ Liệu Hệ Thống -->
+                        <div class="bg-red-50/70 p-6 rounded-2xl shadow-sm border border-red-200 space-y-4">
+                            <h3 class="font-bold text-base text-red-900 flex items-center gap-2 border-b border-red-200 pb-3">
+                                <i data-lucide="rotate-ccw" class="w-5 h-5 text-red-600"></i> Thiết Lập Lại &amp; Reset Dữ Liệu Hệ Thống (Admin)
+                            </h3>
+                            <p class="text-xs text-red-700">Chọn các thông số dữ liệu bạn muốn làm mới. Hệ thống sẽ tự động tải về bản sao lưu dự phòng trước khi xóa để đảm bảo an toàn.</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <button onclick="openResetConfirmModal('invoices')" class="bg-white hover:bg-red-600 text-red-700 hover:text-white border border-red-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all text-left flex items-center justify-between">
+                                    <span>1. Xóa Sổ Hóa Đơn &amp; Lịch Lắp</span>
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openResetConfirmModal('cashbook')" class="bg-white hover:bg-red-600 text-red-700 hover:text-white border border-red-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all text-left flex items-center justify-between">
+                                    <span>2. Làm Trống Sổ Thu Chi</span>
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openResetConfirmModal('stock')" class="bg-white hover:bg-amber-600 text-amber-800 hover:text-white border border-amber-300 text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all text-left flex items-center justify-between">
+                                    <span>3. Đặt Tồn Kho &amp; Đã Bán Về 0</span>
+                                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="openResetConfirmModal('factory')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition-all text-left flex items-center justify-between shadow-sm">
+                                    <span>4. Reset Toàn Bộ Về Mặc Định</span>
+                                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -684,7 +748,7 @@ function khoiTaoBangMau() {
     {
       name: 'BaoHanh_LapDat',
       color: '#4c1d95',
-      headers: ['Mã Hóa Đơn', 'Khách Hàng', 'Số Điện Thoại', 'Thiết Bị Đã Lắp', 'Ngày Bàn Giao', 'Hạn Bảo Hành (24T)', 'Trạng Thái Kỹ Thuật']
+      headers: ['Mã Hóa Đơn', 'Khách Hàng', 'Số Điện Thoại', 'Thiết Bị Đã Lắp', 'Kỹ Thuật Viên Phụ Trách', 'Ngày Hẹn Lắp', 'Ghi Chú Kỹ Thuật', 'Hạn Bảo Hành (24T)', 'Trạng Thái Kỹ Thuật']
     }
   ];
 
@@ -711,7 +775,7 @@ function capNhatBaoCaoTongQuan() {
     ['Tổng Thu Thực Tế Trong Sổ Quỹ', '=SUMIF(So_Thu_Chi!C2:C1000, "Thu", So_Thu_Chi!E2:E1000)', 'VNĐ', 'Tổng các phiếu thu tiền mặt & chuyển khoản'],
     ['Tổng Chi Phí Vận Hành & Lắp Đặt', '=SUMIF(So_Thu_Chi!C2:C1000, "Chi", So_Thu_Chi!E2:E1000)', 'VNĐ', 'Tổng chi phí xăng xe, vật tư phụ, lương thợ'],
     ['Tồn Quỹ Tiền Mặt & Ngân Hàng', '=B7-B8', 'VNĐ', 'Chênh lệch Tổng Thu - Tổng Chi'],
-    ['Số Đơn Chờ Kỹ Thuật Lắp Đặt', '=COUNTIF(BaoHanh_LapDat!G2:G1000, "Chờ lắp đặt")', 'Đơn hàng', 'Cần điều phối thợ kỹ thuật đi lắp']
+    ['Số Đơn Chờ Kỹ Thuật Lắp Đặt', '=COUNTIF(BaoHanh_LapDat!I2:I1000, "Chờ lắp đặt")', 'Đơn hàng', 'Cần điều phối thợ kỹ thuật đi lắp']
   ];
 
   sh.getRange(2, 1, summaryRows.length, 4).setValues(summaryRows);
@@ -785,7 +849,7 @@ function doPost(e) {
       shW.clearContents();
       
       var iHeaders = ['Mã Hóa Đơn', 'Ngày Lập', 'Khách Hàng', 'Số Điện Thoại', 'Mã Số Thuế', 'Chi Tiết Thiết Bị', 'Tiền Hàng (₫)', 'Thuế VAT 8% (₫)', 'Tổng Thanh Toán (₫)', 'Hình Thức TT', 'Trạng Thái TT', 'Tiến Độ Lắp Đặt', 'Hạn Bảo Hành'];
-      var wHeaders = ['Mã Hóa Đơn', 'Khách Hàng', 'Số Điện Thoại', 'Thiết Bị Đã Lắp', 'Ngày Lập', 'Hạn Bảo Hành (24T)', 'Trạng Thái Kỹ Thuật'];
+      var wHeaders = ['Mã Hóa Đơn', 'Khách Hàng', 'Số Điện Thoại', 'Thiết Bị Đã Lắp', 'Kỹ Thuật Viên Phụ Trách', 'Ngày Hẹn Lắp', 'Ghi Chú Kỹ Thuật', 'Hạn Bảo Hành (24T)', 'Trạng Thái Kỹ Thuật'];
       formatSheetHeader(shI, iHeaders, '#1e3a8a');
       formatSheetHeader(shW, wHeaders, '#4c1d95');
 
@@ -801,7 +865,8 @@ function doPost(e) {
           ]);
           wRows.push([
             inv.id, inv.customerName, "'" + (inv.customerPhone || ''), itemsStr,
-            inv.date, inv.warrantyEnd || '', inv.installStatus || 'Chờ lắp đặt'
+            inv.assignedTech || 'Chưa phân công', inv.installDate || inv.date, inv.techNote || '',
+            inv.warrantyEnd || '', inv.installStatus || 'Chờ lắp đặt'
           ]);
         });
         shI.getRange(2, 1, iRows.length, iHeaders.length).setValues(iRows);
@@ -922,6 +987,30 @@ function doPost(e) {
         </div>
     </div>
 
+    <!-- MODAL 5: XÁC NHẬN RESET THÔNG SỐ DỮ LIỆU ADMIN -->
+    <div id="reset-confirm-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-red-200">
+            <div class="flex items-center gap-3 text-red-600 border-b pb-3">
+                <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-base text-slate-900">Xác Nhận Thiết Lập Lại Dữ Liệu</h3>
+                    <p id="reset-modal-subtitle" class="text-xs text-red-600 font-semibold">Hành động quản trị cấp cao</p>
+                </div>
+            </div>
+            <p id="reset-modal-desc" class="text-sm text-slate-600"></p>
+            <div>
+                <label class="text-xs font-bold text-slate-700 block mb-1">Nhập mã PIN Admin để xác nhận thực hiện:</label>
+                <input type="password" id="reset-pin-verify" placeholder="Nhập mã PIN Admin..." class="w-full border-2 border-slate-300 focus:border-red-600 rounded-xl px-3 py-2 text-center font-mono-num tracking-widest outline-none">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold">Hủy Bỏ</button>
+                <button onclick="executeSystemReset()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">Xác Nhận Reset</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -961,8 +1050,14 @@ function doPost(e) {
         ];
 
         const defaultInvoices = [
-            { id: 'HD-2026-001', date: '15/12/2026 09:30', customerName: 'Anh Trần Minh Quân', customerPhone: '0908123456', customerTax: '', paymentMethod: 'Chuyển khoản', paymentStatus: 'Đã thanh toán', installStatus: 'Đã lắp xong', warrantyEnd: '15/12/2028', items: [{ sku: 'HL-LOCK-F1', name: 'Khóa Cửa Thông Minh Hải Lân FaceID Pro 3D', qty: 1, price: 4290000 }], subtotal: 4290000, vat: 343200, total: 4633200 },
-            { id: 'HD-2026-002', date: '16/12/2026 10:15', customerName: 'Công Ty CP Xây Dựng Nam Việt', customerPhone: '0283999888', customerTax: '0312456789', paymentMethod: 'Công nợ', paymentStatus: 'Chưa thanh toán', installStatus: 'Chờ lắp đặt', warrantyEnd: '16/12/2028', items: [{ sku: 'HL-CAM-OUT', name: 'Camera Ngoài Trời Chống Nước IP67 Có Màu Ban Đêm', qty: 4, price: 1290000 }], subtotal: 5160000, vat: 412800, total: 5572800 }
+            { id: 'HD-2026-001', date: '15/12/2026 09:30', customerName: 'Anh Trần Minh Quân', customerPhone: '0908123456', customerTax: '', paymentMethod: 'Chuyển khoản', paymentStatus: 'Đã thanh toán', installStatus: 'Đã lắp xong', assignedTech: 'Nguyễn Văn Hùng (0905111222)', installDate: '2026-12-15', techNote: 'Cửa gỗ dày 4.5cm, đã bàn giao 4 thẻ từ', warrantyEnd: '15/12/2028', items: [{ sku: 'HL-LOCK-F1', name: 'Khóa Cửa Thông Minh Hải Lân FaceID Pro 3D', qty: 1, price: 4290000 }], subtotal: 4290000, vat: 343200, total: 4633200 },
+            { id: 'HD-2026-002', date: '16/12/2026 10:15', customerName: 'Công Ty CP Xây Dựng Nam Việt', customerPhone: '0283999888', customerTax: '0312456789', paymentMethod: 'Công nợ', paymentStatus: 'Chưa thanh toán', installStatus: 'Chờ lắp đặt', assignedTech: 'Lê Hoàng Nam (0905333444)', installDate: '2026-12-17', techNote: 'Mang theo thang chữ A và 40m dây mạng', warrantyEnd: '16/12/2028', items: [{ sku: 'HL-CAM-OUT', name: 'Camera Ngoài Trời Chống Nước IP67 Có Màu Ban Đêm', qty: 4, price: 1290000 }], subtotal: 5160000, vat: 412800, total: 5572800 }
+        ];
+
+        const defaultTechnicians = [
+            { id: 1, name: 'Nguyễn Văn Hùng', phone: '0905111222', specialty: 'Khóa vân tay & FaceID' },
+            { id: 2, name: 'Lê Hoàng Nam', phone: '0905333444', specialty: 'Camera & SmartHome' },
+            { id: 3, name: 'Trần Quốc Bảo', phone: '0905777888', specialty: 'Bảo hành & Sửa chữa' }
         ];
 
         const defaultCashbook = [
@@ -974,18 +1069,22 @@ function doPost(e) {
         let companyInfo = JSON.parse(localStorage.getItem('hailan_company_info')) || defaultCompanyInfo;
         let products = JSON.parse(localStorage.getItem('hailan_products')) || defaultProducts;
         let invoices = JSON.parse(localStorage.getItem('hailan_invoices')) || defaultInvoices;
+        let technicians = JSON.parse(localStorage.getItem('hailan_technicians')) || defaultTechnicians;
         let cashbook = JSON.parse(localStorage.getItem('hailan_cashbook')) || defaultCashbook;
         let googleSheetUrl = localStorage.getItem('hailan_gsheet_url') || '';
         let googleSheetMeta = JSON.parse(localStorage.getItem('hailan_gsheet_meta')) || { verified: false };
         let cart = [];
+        let pendingResetMode = null;
 
-        const formatVND = (num) => new Intl.NumberFormat('vi-VN').format(Math.round(num || 0)) + ' ₫';
+        function formatVND(amount) {
+            return Number(amount || 0).toLocaleString('vi-VN') + ' ₫';
+        }
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            const bg = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-blue-600' : 'bg-emerald-600');
+            const bg = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-blue-600' : 'bg-slate-900');
             toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all`;
             toast.textContent = message;
             container.appendChild(toast);
@@ -1000,6 +1099,7 @@ function doPost(e) {
             localStorage.setItem('hailan_company_info', JSON.stringify(companyInfo));
             localStorage.setItem('hailan_products', JSON.stringify(products));
             localStorage.setItem('hailan_invoices', JSON.stringify(invoices));
+            localStorage.setItem('hailan_technicians', JSON.stringify(technicians));
             localStorage.setItem('hailan_cashbook', JSON.stringify(cashbook));
             localStorage.setItem('hailan_gsheet_url', googleSheetUrl);
             localStorage.setItem('hailan_gsheet_meta', JSON.stringify(googleSheetMeta));
@@ -1017,6 +1117,7 @@ function doPost(e) {
                     companyInfo,
                     products,
                     invoices,
+                    technicians,
                     cashbook,
                     googleSheetUrl,
                     googleSheetMeta,
@@ -1052,6 +1153,7 @@ function doPost(e) {
                         if (remote.companyInfo) companyInfo = remote.companyInfo;
                         if (remote.products) products = remote.products;
                         if (remote.invoices) invoices = remote.invoices;
+                        if (remote.technicians) technicians = remote.technicians;
                         if (remote.cashbook) cashbook = remote.cashbook;
                         if (remote.googleSheetUrl !== undefined) googleSheetUrl = remote.googleSheetUrl;
                         if (remote.googleSheetMeta) googleSheetMeta = remote.googleSheetMeta;
@@ -1390,6 +1492,9 @@ function doPost(e) {
                 paymentMethod,
                 paymentStatus,
                 installStatus,
+                assignedTech: technicians[0] ? `${technicians[0].name} (${technicians[0].phone})` : 'Chưa phân công',
+                installDate: now.toISOString().slice(0, 10),
+                techNote: '',
                 warrantyEnd,
                 items: cart.map(c => ({ sku: c.sku, name: c.name, qty: c.qty, price: c.price })),
                 subtotal,
@@ -1398,13 +1503,12 @@ function doPost(e) {
             };
 
             invoices.unshift(newInvoice);
-
             if (paymentStatus === 'Đã thanh toán') {
                 cashbook.unshift({
                     id: Date.now(),
                     date: now.toLocaleDateString('vi-VN'),
                     type: 'Thu',
-                    desc: `Thu tiền hóa đơn #${invoiceId} (${customerName})`,
+                    desc: `Thu tiền bán hàng hóa đơn #${invoiceId} (${customerName})`,
                     amount: total
                 });
             }
@@ -1419,6 +1523,192 @@ function doPost(e) {
             refreshAllUI();
             viewInvoicePrint(invoiceId);
             showToast(`Đã xuất hóa đơn ${invoiceId} thành công!`);
+        }
+
+        // Lắp đặt & Bảo hành - Phân công kỹ thuật viên
+        function renderWarrantyTable() {
+            const tbody = document.getElementById('warranty-table-body');
+            if (!tbody) return;
+
+            const techFilterEl = document.getElementById('filter-warranty-tech');
+            const currentTechFilter = techFilterEl ? techFilterEl.value : 'ALL';
+            if (techFilterEl) {
+                const optionsHtml = ['<option value="ALL">Tất cả kỹ thuật viên</option>', '<option value="Chưa phân công">Chưa phân công</option>']
+                    .concat(technicians.map(t => {
+                        const label = `${t.name} (${t.phone})`;
+                        return `<option value="${label}">${label}</option>`;
+                    })).join('');
+                techFilterEl.innerHTML = optionsHtml;
+                techFilterEl.value = currentTechFilter;
+            }
+
+            const statusFilter = document.getElementById('filter-warranty-status')?.value || 'ALL';
+            const filtered = invoices.filter(inv => {
+                const techVal = inv.assignedTech || 'Chưa phân công';
+                const matchTech = currentTechFilter === 'ALL' || techVal === currentTechFilter;
+                const matchStatus = statusFilter === 'ALL' || inv.installStatus === statusFilter;
+                return matchTech && matchStatus;
+            });
+
+            tbody.innerHTML = filtered.map((inv, idx) => {
+                const done = inv.installStatus === 'Đã lắp xong';
+                const devices = inv.items.map(i => `${i.name} (x${i.qty})`).join(', ');
+                const currentTech = inv.assignedTech || 'Chưa phân công';
+
+                const techOptions = [
+                    `<option value="Chưa phân công" ${currentTech === 'Chưa phân công' ? 'selected' : ''}>-- Chưa phân công --</option>`,
+                    ...technicians.map(t => {
+                        const label = `${t.name} (${t.phone})`;
+                        return `<option value="${label}" ${currentTech === label ? 'selected' : ''}>${label}</option>`;
+                    })
+                ].join('');
+
+                const badgeClass = done
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : (inv.installStatus === 'Đang thi công' ? 'bg-amber-100 text-amber-800' : (inv.installStatus === 'Đang bảo hành' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'));
+
+                return `
+                    <tr>
+                        <td class="row-index">${idx + 1}</td>
+                        <td class="font-mono-num font-bold text-slate-900">${inv.id}</td>
+                        <td>
+                            <div class="font-bold text-slate-800">${inv.customerName}</div>
+                            <div class="text-xs text-slate-500 font-mono-num">${inv.customerPhone}</div>
+                        </td>
+                        <td class="text-xs text-slate-700 max-w-xs">${devices}</td>
+                        <td>
+                            <select onchange="updateWarrantyField('${inv.id}', 'assignedTech', this.value)" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-slate-800 outline-none focus:border-emerald-600">
+                                ${techOptions}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="date" value="${inv.installDate || ''}" onchange="updateWarrantyField('${inv.id}', 'installDate', this.value)" class="w-full text-xs font-mono-num border border-slate-300 rounded-lg px-2 py-1 outline-none focus:border-emerald-600">
+                        </td>
+                        <td>
+                            <input type="text" value="${inv.techNote || ''}" placeholder="Ghi chú loại cửa, vật tư..." onchange="updateWarrantyField('${inv.id}', 'techNote', this.value)" class="sheet-cell-input text-xs text-slate-700">
+                        </td>
+                        <td class="font-mono-num text-xs font-semibold text-emerald-700">${inv.warrantyEnd}</td>
+                        <td class="text-center">
+                            <select onchange="updateWarrantyField('${inv.id}', 'installStatus', this.value)" class="text-xs font-bold rounded-full px-2.5 py-1 border-0 outline-none cursor-pointer ${badgeClass}">
+                                <option value="Chờ lắp đặt" ${inv.installStatus === 'Chờ lắp đặt' ? 'selected' : ''}>Chờ lắp đặt</option>
+                                <option value="Đang thi công" ${inv.installStatus === 'Đang thi công' ? 'selected' : ''}>Đang thi công</option>
+                                <option value="Đã lắp xong" ${inv.installStatus === 'Đã lắp xong' ? 'selected' : ''}>Đã lắp xong</option>
+                                <option value="Đang bảo hành" ${inv.installStatus === 'Đang bảo hành' ? 'selected' : ''}>Đang bảo hành</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            ${!done ? `<button onclick="markInstallCompleted('${inv.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1 rounded-lg">Xong</button>` : '<span class="text-xs text-emerald-600 font-semibold">✔ Hoàn tất</span>'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateWarrantyField(invoiceId, field, value) {
+            const inv = invoices.find(i => i.id === invoiceId);
+            if (!inv) return;
+            inv[field] = value;
+            saveCloudState();
+            renderWarrantyTable();
+            showToast(`Đã cập nhật điều phối kỹ thuật cho đơn ${inv.id}!`);
+        }
+
+        function markInstallCompleted(invoiceId) {
+            updateWarrantyField(invoiceId, 'installStatus', 'Đã lắp xong');
+        }
+
+        // Quản lý danh sách nhân viên kỹ thuật trong Tab 6
+        function renderTechniciansList() {
+            const container = document.getElementById('technicians-list-container');
+            if (!container) return;
+            if (technicians.length === 0) {
+                container.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Chưa có kỹ thuật viên nào.</p>';
+                return;
+            }
+            container.innerHTML = technicians.map(t => `
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl text-xs">
+                    <div>
+                        <span class="font-bold text-slate-800">${t.name}</span>
+                        <span class="text-slate-500 font-mono-num ml-2">📞 ${t.phone}</span>
+                    </div>
+                    <button onclick="deleteTechnician(${t.id})" class="text-slate-400 hover:text-red-600 p-1" title="Xóa kỹ thuật viên">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function handleAddTechnician(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-tech-name').value.trim();
+            const phone = document.getElementById('new-tech-phone').value.trim();
+            if (!name || !phone) return;
+            technicians.push({ id: Date.now(), name, phone, specialty: 'Lắp đặt & Bảo hành' });
+            saveCloudState();
+            renderTechniciansList();
+            renderWarrantyTable();
+            e.target.reset();
+            showToast(`Đã thêm kỹ thuật viên ${name}!`);
+        }
+
+        function deleteTechnician(id) {
+            technicians = technicians.filter(t => t.id !== id);
+            saveCloudState();
+            renderTechniciansList();
+            renderWarrantyTable();
+            showToast('Đã xóa nhân viên kỹ thuật khỏi danh sách!');
+        }
+
+        // Trung tâm Reset thông số dữ liệu Admin
+        function openResetConfirmModal(mode) {
+            pendingResetMode = mode;
+            const descMap = {
+                invoices: 'Toàn bộ lịch sử Hóa Đơn Doanh Thu, Công Nợ và Lịch Phân Công Lắp Đặt sẽ bị xóa trắng về 0.',
+                cashbook: 'Toàn bộ các Phiếu Thu và Phiếu Chi trong Sổ Quỹ sẽ bị xóa sạch.',
+                stock: 'Số lượng Tồn Kho và Đã Bán của tất cả mã khóa thông minh, camera sẽ được đặt lại về 0 (giữ nguyên danh mục và giá bán).',
+                factory: 'CẢNH BÁO: Toàn bộ dữ liệu sản phẩm, hóa đơn, thu chi và kỹ thuật viên sẽ được khôi phục về trạng thái mẫu ban đầu của hệ thống.'
+            };
+            document.getElementById('reset-modal-desc').textContent = descMap[mode] || '';
+            document.getElementById('reset-pin-verify').value = '';
+            document.getElementById('reset-confirm-modal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            pendingResetMode = null;
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+        }
+
+        function executeSystemReset() {
+            const enteredPin = document.getElementById('reset-pin-verify').value.trim();
+            if (enteredPin !== adminPin) {
+                showToast('Mã PIN Admin không chính xác! Từ chối reset dữ liệu.', 'error');
+                return;
+            }
+            // Tự động sao lưu JSON trước khi xóa dữ liệu
+            downloadBackupJSON();
+
+            if (pendingResetMode === 'invoices') {
+                invoices = [];
+                showToast('Đã làm trống toàn bộ Sổ Hóa Đơn & Lịch Lắp Đặt!');
+            } else if (pendingResetMode === 'cashbook') {
+                cashbook = [];
+                showToast('Đã làm trống toàn bộ Sổ Thu Chi!');
+            } else if (pendingResetMode === 'stock') {
+                products = products.map(p => ({ ...p, stock: 0, sold: 0 }));
+                showToast('Đã đặt Tồn Kho & Đã Bán của toàn bộ sản phẩm về 0!');
+            } else if (pendingResetMode === 'factory') {
+                products = JSON.parse(JSON.stringify(defaultProducts));
+                invoices = JSON.parse(JSON.stringify(defaultInvoices));
+                cashbook = JSON.parse(JSON.stringify(defaultCashbook));
+                technicians = JSON.parse(JSON.stringify(defaultTechnicians));
+                companyInfo = JSON.parse(JSON.stringify(defaultCompanyInfo));
+                showToast('Đã khôi phục toàn bộ dữ liệu về mặc định ban đầu!');
+            }
+
+            saveCloudState();
+            refreshAllUI();
+            closeResetConfirmModal();
         }
 
         // Sổ Doanh Thu & Công Nợ
@@ -1582,45 +1872,6 @@ function doPost(e) {
             renderCashbookTable();
             e.target.reset();
             showToast('Đã lưu phiếu vào sổ thu chi!');
-        }
-
-        // Lắp đặt & Bảo hành
-        function renderWarrantyTable() {
-            const tbody = document.getElementById('warranty-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = invoices.map((inv, idx) => {
-                const done = inv.installStatus === 'Đã lắp xong';
-                const devices = inv.items.map(i => `${i.name} (x${i.qty})`).join(', ');
-                return `
-                    <tr>
-                        <td class="row-index">${idx + 1}</td>
-                        <td class="font-mono-num font-bold">${inv.id}</td>
-                        <td>
-                            <div class="font-bold text-slate-800">${inv.customerName}</div>
-                            <div class="text-xs text-slate-500 font-mono-num">${inv.customerPhone}</div>
-                        </td>
-                        <td class="text-xs text-slate-700">${devices}</td>
-                        <td class="font-mono-num text-xs font-semibold text-emerald-700">${inv.warrantyEnd}</td>
-                        <td class="text-center">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
-                                ${inv.installStatus}
-                            </span>
-                        </td>
-                        <td class="text-center">
-                            ${!done ? `<button onclick="markInstallCompleted('${inv.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1 rounded-lg">Xác Nhận Xong</button>` : '<span class="text-xs text-slate-400">Hoàn tất</span>'}
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function markInstallCompleted(invoiceId) {
-            const inv = invoices.find(i => i.id === invoiceId);
-            if (!inv) return;
-            inv.installStatus = 'Đã lắp xong';
-            saveCloudState();
-            renderWarrantyTable();
-            showToast(`Đã cập nhật hoàn tất lắp đặt cho đơn ${inv.id}!`);
         }
 
         // Đồng bộ Google Sheets
@@ -1866,6 +2117,7 @@ function doPost(e) {
             renderInvoicesTable();
             renderCashbookTable();
             renderWarrantyTable();
+            renderTechniciansList();
             updateDashboardKPIs();
         }
 
@@ -1880,7 +2132,9 @@ function doPost(e) {
             renderPosProducts, addToCart, updateCartQty, removeFromCart,
             clearCart, recalculateCart, createInvoice,
             renderInvoicesTable, markInvoicePaid, viewInvoicePrint, closePrintModal,
-            handleAddCashbook, markInstallCompleted,
+            handleAddCashbook, markInstallCompleted, updateWarrantyField,
+            handleAddTechnician, deleteTechnician,
+            openResetConfirmModal, closeResetConfirmModal, executeSystemReset,
             saveCompanySettings, changeAdminPin, downloadBackupJSON, restoreBackupJSON
         });
 
