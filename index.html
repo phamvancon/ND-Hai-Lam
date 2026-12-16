@@ -773,10 +773,13 @@
                     <label class="block font-bold text-emerald-900 text-xs uppercase tracking-wider">Bước 1: Dán Đường Dẫn Google Apps Script Web App URL</label>
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input type="url" id="google-sheet-url" placeholder="https://script.google.com/macros/s/AKfycbx.../exec" class="flex-1 px-3 py-2 text-sm bg-white border border-emerald-300 rounded-lg focus:outline-none focus:border-emerald-600">
-                        <button onclick="saveGoogleSheetUrl()" class="px-4 py-2 font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 whitespace-nowrap">
-                            Lưu & Kết Nối
+                        <button onclick="saveGoogleSheetUrl()" id="btn-verify-sync" class="px-4 py-2 font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 whitespace-nowrap flex items-center justify-center gap-1.5">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            Lưu & Kiểm Tra Liên Kết
                         </button>
                     </div>
+                    <!-- Khung thông báo trạng thái xác nhận liên kết -->
+                    <div id="sync-connection-alert" class="hidden p-3 rounded-lg text-xs border"></div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span class="text-xs text-emerald-700">Sau khi kết nối, mọi thao tác thêm hàng, bán hàng sẽ tự động ghi vào Google Sheet.</span>
                         <div class="flex gap-2">
@@ -868,7 +871,12 @@ function doGet(e) {
       return { id: r[0], sku: r[1], name: r[2], category: r[3], cost: Number(r[4]), price: Number(r[5]), stock: Number(r[6]), sold: Number(r[7]) };
     });
   }
-  return ContentService.createTextOutput(JSON.stringify({status: "success", products: products})).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "success",
+    sheetName: ss.getName(),
+    sheetUrl: ss.getUrl(),
+    products: products
+  })).setMimeType(ContentService.MimeType.JSON);
 }</textarea>
                 </div>
             </div>
@@ -999,6 +1007,7 @@ function doGet(e) {
         let invoices = JSON.parse(localStorage.getItem('hailan_invoices')) || defaultInvoices;
         let cashbook = JSON.parse(localStorage.getItem('hailan_cashbook')) || defaultCashbook;
         let googleSheetUrl = localStorage.getItem('hailan_gsheet_url') || '';
+        let googleSheetMeta = JSON.parse(localStorage.getItem('hailan_gsheet_meta')) || null;
         let adminPin = localStorage.getItem('hailan_admin_pin') || '215151365';
         let companyInfo = JSON.parse(localStorage.getItem('hailan_company_info')) || {
             name: 'CÔNG TY TNHH HẢI LÂN',
@@ -1719,31 +1728,137 @@ function doGet(e) {
         // Quản lý kết nối Google Sheets
         function openSheetSyncModal() {
             document.getElementById('google-sheet-url').value = googleSheetUrl;
+            renderSyncConnectionAlert();
             document.getElementById('sheet-sync-modal').classList.remove('hidden');
+            lucide.createIcons();
         }
         function closeSheetSyncModal() {
             document.getElementById('sheet-sync-modal').classList.add('hidden');
         }
+        function renderSyncConnectionAlert() {
+            const alertBox = document.getElementById('sync-connection-alert');
+            if (!alertBox) return;
+            if (googleSheetUrl && googleSheetMeta && googleSheetMeta.verified) {
+                alertBox.className = 'p-3 rounded-lg text-xs border bg-white border-emerald-300 text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                alertBox.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <i data-lucide="badge-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <p class="font-bold text-emerald-800">Liên kết Google Sheet thành công & đã xác thực!</p>
+                            <p class="text-slate-600 mt-0.5">Tên file: <strong>${googleSheetMeta.sheetName || 'Google Sheets Hải Lân'}</strong> &bull; Đồng bộ lúc: <span class="font-mono">${googleSheetMeta.lastSync}</span></p>
+                        </div>
+                    </div>
+                    ${googleSheetMeta.sheetUrl ? `<a href="${googleSheetMeta.sheetUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold rounded-md shrink-0">Mở File Sheet <i data-lucide="external-link" class="w-3 h-3"></i></a>` : ''}
+                `;
+                alertBox.classList.remove('hidden');
+            } else if (googleSheetUrl) {
+                alertBox.className = 'p-3 rounded-lg text-xs border bg-amber-50 border-amber-300 text-amber-900 flex items-center gap-2';
+                alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 text-amber-600 shrink-0"></i><span>Đã lưu đường dẫn nhưng chưa xác nhận được phản hồi từ Google Sheet. Hãy bấm <strong>Lưu & Kiểm Tra Liên Kết</strong>.</span>`;
+                alertBox.classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
         function updateSyncStatusUI() {
             const dot = document.getElementById('sync-dot');
             const text = document.getElementById('sync-text');
-            if (googleSheetUrl) {
+            const headerBtn = document.getElementById('btn-sync-status');
+            if (googleSheetUrl && googleSheetMeta && googleSheetMeta.verified) {
                 dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-                text.textContent = 'Đã kết nối Google Sheet trực tuyến';
+                text.textContent = `Đã đồng bộ: ${googleSheetMeta.sheetName || 'Google Sheet'} (${googleSheetMeta.lastSync})`;
+                if (headerBtn) {
+                    headerBtn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-lg hover:bg-emerald-200 transition-colors shadow-sm';
+                }
+            } else if (googleSheetUrl) {
+                dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500';
+                text.textContent = 'Đã lưu URL (Chờ xác thực)';
             } else {
                 dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500';
                 text.textContent = 'Chưa kết nối Google Sheet (Lưu cục bộ)';
             }
         }
-        function saveGoogleSheetUrl() {
+        async function saveGoogleSheetUrl() {
             const url = document.getElementById('google-sheet-url').value.trim();
-            googleSheetUrl = url;
-            localStorage.setItem('hailan_gsheet_url', url);
-            updateSyncStatusUI();
-            if (url) {
-                syncAllToGoogleSheet();
-            } else {
+            const btn = document.getElementById('btn-verify-sync');
+            const alertBox = document.getElementById('sync-connection-alert');
+
+            if (!url) {
+                googleSheetUrl = '';
+                googleSheetMeta = null;
+                localStorage.removeItem('hailan_gsheet_url');
+                localStorage.removeItem('hailan_gsheet_meta');
+                updateSyncStatusUI();
+                renderSyncConnectionAlert();
                 showToast('Đã ngắt kết nối Google Sheet', 'error');
+                return;
+            }
+
+            if (!url.startsWith('https://script.google.com/')) {
+                alertBox.className = 'p-3 rounded-lg text-xs border bg-red-50 border-red-300 text-red-800 flex items-center gap-2';
+                alertBox.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4 text-red-600 shrink-0"></i><span>Đường dẫn không hợp lệ! URL phải bắt đầu bằng <strong>https://script.google.com/macros/s/...</strong></span>`;
+                alertBox.classList.remove('hidden');
+                lucide.createIcons();
+                showToast('URL Google Apps Script không hợp lệ!', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Đang kiểm tra...`;
+            lucide.createIcons();
+
+            try {
+                // Bước 1: Kiểm tra kết nối GET để xác thực Web App & lấy tên file Google Sheet
+                const checkRes = await fetch(url);
+                const checkData = await checkRes.json();
+
+                if (checkData && checkData.status === 'success') {
+                    googleSheetUrl = url;
+                    localStorage.setItem('hailan_gsheet_url', url);
+
+                    // Bước 2: Đẩy toàn bộ dữ liệu hiện tại lên Google Sheet
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ products, invoices, cashbook })
+                    });
+
+                    const now = new Date();
+                    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+                    googleSheetMeta = {
+                        verified: true,
+                        sheetName: checkData.sheetName || 'Google Sheets Công Ty Hải Lân',
+                        sheetUrl: checkData.sheetUrl || '',
+                        lastSync: timeStr
+                    };
+                    localStorage.setItem('hailan_gsheet_meta', JSON.stringify(googleSheetMeta));
+
+                    updateSyncStatusUI();
+                    renderSyncConnectionAlert();
+                    showToast(`Xác nhận kết nối & đồng bộ thành công với "${googleSheetMeta.sheetName}"!`);
+                } else {
+                    throw new Error('Phản hồi không hợp lệ');
+                }
+            } catch (err) {
+                googleSheetUrl = url;
+                googleSheetMeta = { verified: false };
+                localStorage.setItem('hailan_gsheet_url', url);
+                localStorage.setItem('hailan_gsheet_meta', JSON.stringify(googleSheetMeta));
+                updateSyncStatusUI();
+
+                alertBox.className = 'p-3 rounded-lg text-xs border bg-red-50 border-red-300 text-red-900 space-y-1';
+                alertBox.innerHTML = `
+                    <p class="font-bold flex items-center gap-1.5 text-red-700"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Không thể xác nhận kết nối với Google Sheet!</p>
+                    <p class="text-slate-700">Vui lòng kiểm tra lại: (1) Đã chọn quyền truy cập <strong>"Bất kỳ ai (Anyone)"</strong> khi triển khai Web App chưa? (2) Đã copy đúng đường dẫn kết thúc bằng <strong>/exec</strong> chưa?</p>
+                `;
+                alertBox.classList.remove('hidden');
+                lucide.createIcons();
+                showToast('Kiểm tra liên kết Google Sheet thất bại!', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> Lưu & Kiểm Tra Liên Kết`;
+                lucide.createIcons();
             }
         }
         function copyAppsScriptCode() {
@@ -1766,7 +1881,15 @@ function doGet(e) {
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ products, invoices, cashbook })
                 });
-                if (!silent) showToast('Đã đồng bộ thành công lên Google Sheets!');
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+                if (googleSheetMeta) {
+                    googleSheetMeta.lastSync = timeStr;
+                    localStorage.setItem('hailan_gsheet_meta', JSON.stringify(googleSheetMeta));
+                    updateSyncStatusUI();
+                    renderSyncConnectionAlert();
+                }
+                if (!silent) showToast(`Đã cập nhật dữ liệu lên Google Sheets lúc ${timeStr}!`);
             } catch (err) {
                 if (!silent) showToast('Lỗi kết nối Google Sheet. Vui lòng kiểm tra lại URL!', 'error');
             }
