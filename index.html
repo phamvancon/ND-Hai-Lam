@@ -622,40 +622,129 @@ service cloud.firestore {
                         <i data-lucide="cloud-upload" class="w-4 h-4"></i> Đẩy Dữ Liệu Lên Sheet Ngay
                     </button>
                     <button onclick="pullFromGoogleSheet()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-                        <i data-lucide="cloud-download" class="w-4 h-4"></i> Tải Dữ Liệu Từ Sheet Về
+                        <i data-lucide="cloud-download" class="w-4 h-4"></i> Tải Toàn Bộ Dữ Liệu Từ Sheet Về
                     </button>
                 </div>
 
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-xs text-slate-700">Bước 2: Mã Apps Script (Dán vào Tiện ích mở rộng &rarr; Apps Script)</span>
+                        <span class="font-bold text-xs text-slate-700">Bước 2: Mã Apps Script Chuẩn 5 Sheet (Dán vào Tiện ích mở rộng &rarr; Apps Script)</span>
                         <button onclick="copyAppsScriptCode()" class="text-xs bg-white border border-slate-300 hover:bg-slate-100 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Mã Script
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Mã Script Đầy Đủ
                         </button>
                     </div>
-                    <textarea id="apps-script-code" readonly rows="7" class="w-full text-[11px] font-mono-num bg-slate-900 text-emerald-300 p-3 rounded-xl outline-none">function khoiTaoBangMau() {
+                    <textarea id="apps-script-code" readonly rows="10" class="w-full text-[11px] font-mono-num bg-slate-900 text-emerald-300 p-3 rounded-xl outline-none">/**
+ * HỆ THỐNG ĐỒNG BỘ GOOGLE SHEETS CHUYÊN SÂU - CÔNG TY TNHH HẢI LÂN
+ * Tự động tạo 5 Sheet: BaoCao_TongQuan, HangHoa_TonKho, HoaDon_DoanhThu, So_Thu_Chi, BaoHanh_LapDat
+ */
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🏢 HẢI LÂN ERP')
+    .addItem('1. Khởi tạo cấu trúc 5 bảng tính chuẩn', 'khoiTaoBangMau')
+    .addItem('2. Cập nhật công thức Báo Cáo Tổng Quan', 'capNhatBaoCaoTongQuan')
+    .addToUi();
+}
+
+function formatSheetHeader(sh, headers, bgColor) {
+  sh.getRange(1, 1, 1, headers.length)
+    .setValues([headers])
+    .setFontWeight('bold')
+    .setFontColor('#ffffff')
+    .setBackground(bgColor || '#0f172a')
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle');
+  sh.setRowHeight(1, 32);
+  sh.setFrozenRows(1);
+}
+
+function khoiTaoBangMau() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheets = [
-    { name: 'HangHoa_TonKho', headers: ['SKU', 'Tên Sản Phẩm', 'Danh Mục', 'Giá Nhập', 'Giá Bán', 'Tồn Kho', 'Đã Bán'] },
-    { name: 'HoaDon_DoanhThu', headers: ['Mã HĐ', 'Ngày Lập', 'Khách Hàng', 'SĐT', 'MST', 'Tổng Tiền', 'Thanh Toán', 'Lắp Đặt'] },
-    { name: 'So_Thu_Chi', headers: ['Ngày', 'Loại', 'Nội Dung', 'Số Tiền'] }
+  var configs = [
+    {
+      name: 'BaoCao_TongQuan',
+      color: '#065f46',
+      headers: ['CHỈ TIÊU TÀI CHÍNH & KHO VẬN', 'GIÁ TRỊ HIỆN TẠI', 'CÔNG THỨC TỰ ĐỘNG', 'GHI CHÚ']
+    },
+    {
+      name: 'HangHoa_TonKho',
+      color: '#0f172a',
+      headers: ['Mã SKU', 'Tên Thiết Bị / Khóa / Camera', 'Danh Mục', 'Giá Nhập (₫)', 'Giá Bán (₫)', 'Tồn Kho', 'Đã Bán', 'Giá Trị Tồn (₫)', 'Trạng Thái Kho', 'Link Ảnh']
+    },
+    {
+      name: 'HoaDon_DoanhThu',
+      color: '#1e3a8a',
+      headers: ['Mã Hóa Đơn', 'Ngày Lập', 'Khách Hàng', 'Số Điện Thoại', 'Mã Số Thuế', 'Chi Tiết Thiết Bị', 'Tiền Hàng (₫)', 'Thuế VAT 8% (₫)', 'Tổng Thanh Toán (₫)', 'Hình Thức TT', 'Trạng Thái TT', 'Tiến Độ Lắp Đặt', 'Hạn Bảo Hành']
+    },
+    {
+      name: 'So_Thu_Chi',
+      color: '#7c2d12',
+      headers: ['Mã Phiếu', 'Ngày Ghi Sổ', 'Loại Phiếu', 'Nội Dung Diễn Giải', 'Số Tiền (₫)']
+    },
+    {
+      name: 'BaoHanh_LapDat',
+      color: '#4c1d95',
+      headers: ['Mã Hóa Đơn', 'Khách Hàng', 'Số Điện Thoại', 'Thiết Bị Đã Lắp', 'Ngày Bàn Giao', 'Hạn Bảo Hành (24T)', 'Trạng Thái Kỹ Thuật']
+    }
   ];
-  sheets.forEach(function(item) {
-    var sh = ss.getSheetByName(item.name);
-    if (!sh) { sh = ss.insertSheet(item.name); }
-    sh.getRange(1, 1, 1, item.headers.length).setValues([item.headers]).setFontWeight('bold');
+
+  configs.forEach(function(cfg) {
+    var sh = ss.getSheetByName(cfg.name);
+    if (!sh) { sh = ss.insertSheet(cfg.name); }
+    formatSheetHeader(sh, cfg.headers, cfg.color);
   });
+
+  capNhatBaoCaoTongQuan();
+}
+
+function capNhatBaoCaoTongQuan() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('BaoCao_TongQuan') || ss.insertSheet('BaoCao_TongQuan');
+  formatSheetHeader(sh, ['CHỈ TIÊU TÀI CHÍNH & KHO VẬN', 'GIÁ TRỊ HIỆN TẠI', 'ĐƠN VỊ', 'DIỄN GIẢI TỰ ĐỘNG'], '#065f46');
+  
+  var summaryRows = [
+    ['Tổng Doanh Thu Đã Xuất Hóa Đơn', '=SUM(HoaDon_DoanhThu!I2:I1000)', 'VNĐ', 'Tổng giá trị tất cả hóa đơn đã lập'],
+    ['Tổng Thuế GTGT Đầu Ra (VAT 8%)', '=SUM(HoaDon_DoanhThu!H2:H1000)', 'VNĐ', 'Tổng tiền thuế VAT phục vụ kê khai thuế'],
+    ['Công Nợ Khách Hàng Chưa Thu', '=SUMIF(HoaDon_DoanhThu!K2:K1000, "Chưa thanh toán", HoaDon_DoanhThu!I2:I1000)', 'VNĐ', 'Các hóa đơn đang ghi công nợ'],
+    ['Tổng Giá Trị Vốn Tồn Kho', '=SUM(HangHoa_TonKho!H2:H1000)', 'VNĐ', 'Tính theo Giá nhập x Số lượng tồn'],
+    ['Tổng Số Lượng Thiết Bị Tồn Kho', '=SUM(HangHoa_TonKho!F2:F1000)', 'Sản phẩm', 'Tổng số khóa, camera, thẻ từ trong kho'],
+    ['Tổng Thu Thực Tế Trong Sổ Quỹ', '=SUMIF(So_Thu_Chi!C2:C1000, "Thu", So_Thu_Chi!E2:E1000)', 'VNĐ', 'Tổng các phiếu thu tiền mặt & chuyển khoản'],
+    ['Tổng Chi Phí Vận Hành & Lắp Đặt', '=SUMIF(So_Thu_Chi!C2:C1000, "Chi", So_Thu_Chi!E2:E1000)', 'VNĐ', 'Tổng chi phí xăng xe, vật tư phụ, lương thợ'],
+    ['Tồn Quỹ Tiền Mặt & Ngân Hàng', '=B7-B8', 'VNĐ', 'Chênh lệch Tổng Thu - Tổng Chi'],
+    ['Số Đơn Chờ Kỹ Thuật Lắp Đặt', '=COUNTIF(BaoHanh_LapDat!G2:G1000, "Chờ lắp đặt")', 'Đơn hàng', 'Cần điều phối thợ kỹ thuật đi lắp']
+  ];
+
+  sh.getRange(2, 1, summaryRows.length, 4).setValues(summaryRows);
+  sh.getRange('B2:B5').setNumberFormat('#,##0 "₫"').setFontWeight('bold');
+  sh.getRange('B6').setNumberFormat('#,##0').setFontWeight('bold');
+  sh.getRange('B7:B9').setNumberFormat('#,##0 "₫"').setFontWeight('bold');
+  sh.getRange('B10').setNumberFormat('#,##0').setFontWeight('bold');
+  sh.autoResizeColumns(1, 4);
 }
 
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'ping';
+  
   if (action === 'pull') {
-    var sh = ss.getSheetByName('HangHoa_TonKho');
-    var rows = sh ? sh.getDataRange().getValues() : [];
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', sheetName: ss.getName(), sheetUrl: ss.getUrl(), productsRows: rows })).setMimeType(ContentService.MimeType.JSON);
+    var shP = ss.getSheetByName('HangHoa_TonKho');
+    var shI = ss.getSheetByName('HoaDon_DoanhThu');
+    var shC = ss.getSheetByName('So_Thu_Chi');
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'ok',
+      sheetName: ss.getName(),
+      sheetUrl: ss.getUrl(),
+      productsRows: shP ? shP.getDataRange().getValues() : [],
+      invoicesRows: shI ? shI.getDataRange().getValues() : [],
+      cashbookRows: shC ? shC.getDataRange().getValues() : []
+    })).setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', sheetName: ss.getName(), sheetUrl: ss.getUrl() })).setMimeType(ContentService.MimeType.JSON);
+  
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'ok',
+    sheetName: ss.getName(),
+    sheetUrl: ss.getUrl()
+  })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
@@ -663,30 +752,98 @@ function doPost(e) {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var data = JSON.parse(raw);
-    if (data.products && data.products.length) {
+
+    // 1. Đồng bộ Hàng Hóa & Tồn Kho
+    if (Array.isArray(data.products)) {
       var shP = ss.getSheetByName('HangHoa_TonKho') || ss.insertSheet('HangHoa_TonKho');
       shP.clearContents();
-      shP.appendRow(['SKU', 'Tên Sản Phẩm', 'Danh Mục', 'Giá Nhập', 'Giá Bán', 'Tồn Kho', 'Đã Bán']);
-      data.products.forEach(function(p) { shP.appendRow([p.sku, p.name, p.category, p.cost, p.price, p.stock, p.sold || 0]); });
+      var pHeaders = ['Mã SKU', 'Tên Thiết Bị / Khóa / Camera', 'Danh Mục', 'Giá Nhập (₫)', 'Giá Bán (₫)', 'Tồn Kho', 'Đã Bán', 'Giá Trị Tồn (₫)', 'Trạng Thái Kho', 'Link Ảnh'];
+      formatSheetHeader(shP, pHeaders, '#0f172a');
+      if (data.products.length > 0) {
+        var pRows = data.products.map(function(p, idx) {
+          var rNum = idx + 2;
+          return [
+            p.sku, p.name, p.category, Number(p.cost || 0), Number(p.price || 0),
+            Number(p.stock || 0), Number(p.sold || 0),
+            '=D' + rNum + '*F' + rNum,
+            Number(p.stock || 0) <= 5 ? '⚠️ Sắp hết hàng' : '✅ Sẵn hàng',
+            p.img || ''
+          ];
+        });
+        shP.getRange(2, 1, pRows.length, pHeaders.length).setValues(pRows);
+        shP.getRange(2, 4, pRows.length, 2).setNumberFormat('#,##0');
+        shP.getRange(2, 8, pRows.length, 1).setNumberFormat('#,##0');
+      }
+      shP.autoResizeColumns(1, 9);
     }
-    if (data.invoices && data.invoices.length) {
+
+    // 2. Đồng bộ Hóa Đơn & Lịch Bảo Hành Lắp Đặt
+    if (Array.isArray(data.invoices)) {
       var shI = ss.getSheetByName('HoaDon_DoanhThu') || ss.insertSheet('HoaDon_DoanhThu');
+      var shW = ss.getSheetByName('BaoHanh_LapDat') || ss.insertSheet('BaoHanh_LapDat');
       shI.clearContents();
-      shI.appendRow(['Mã HĐ', 'Ngày Lập', 'Khách Hàng', 'SĐT', 'MST', 'Tổng Tiền', 'Thanh Toán', 'Lắp Đặt']);
-      data.invoices.forEach(function(inv) { shI.appendRow([inv.id, inv.date, inv.customerName, inv.customerPhone, inv.customerTax || '', inv.total, inv.paymentStatus, inv.installStatus]); });
+      shW.clearContents();
+      
+      var iHeaders = ['Mã Hóa Đơn', 'Ngày Lập', 'Khách Hàng', 'Số Điện Thoại', 'Mã Số Thuế', 'Chi Tiết Thiết Bị', 'Tiền Hàng (₫)', 'Thuế VAT 8% (₫)', 'Tổng Thanh Toán (₫)', 'Hình Thức TT', 'Trạng Thái TT', 'Tiến Độ Lắp Đặt', 'Hạn Bảo Hành'];
+      var wHeaders = ['Mã Hóa Đơn', 'Khách Hàng', 'Số Điện Thoại', 'Thiết Bị Đã Lắp', 'Ngày Lập', 'Hạn Bảo Hành (24T)', 'Trạng Thái Kỹ Thuật'];
+      formatSheetHeader(shI, iHeaders, '#1e3a8a');
+      formatSheetHeader(shW, wHeaders, '#4c1d95');
+
+      if (data.invoices.length > 0) {
+        var iRows = [];
+        var wRows = [];
+        data.invoices.forEach(function(inv) {
+          var itemsStr = (inv.items || []).map(function(it) { return it.name + ' (x' + it.qty + ')'; }).join('; ');
+          iRows.push([
+            inv.id, inv.date, inv.customerName, "'" + (inv.customerPhone || ''), inv.customerTax || '',
+            itemsStr, Number(inv.subtotal || 0), Number(inv.vat || 0), Number(inv.total || 0),
+            inv.paymentMethod || '', inv.paymentStatus || '', inv.installStatus || '', inv.warrantyEnd || ''
+          ]);
+          wRows.push([
+            inv.id, inv.customerName, "'" + (inv.customerPhone || ''), itemsStr,
+            inv.date, inv.warrantyEnd || '', inv.installStatus || 'Chờ lắp đặt'
+          ]);
+        });
+        shI.getRange(2, 1, iRows.length, iHeaders.length).setValues(iRows);
+        shI.getRange(2, 7, iRows.length, 3).setNumberFormat('#,##0');
+        shW.getRange(2, 1, wRows.length, wHeaders.length).setValues(wRows);
+      }
+      shI.autoResizeColumns(1, iHeaders.length);
+      shW.autoResizeColumns(1, wHeaders.length);
     }
-    if (data.cashbook && data.cashbook.length) {
+
+    // 3. Đồng bộ Sổ Thu Chi
+    if (Array.isArray(data.cashbook)) {
       var shC = ss.getSheetByName('So_Thu_Chi') || ss.insertSheet('So_Thu_Chi');
       shC.clearContents();
-      shC.appendRow(['Ngày', 'Loại', 'Nội Dung', 'Số Tiền']);
-      data.cashbook.forEach(function(c) { shC.appendRow([c.date, c.type, c.desc, c.amount]); });
+      var cHeaders = ['Mã Phiếu', 'Ngày Ghi Sổ', 'Loại Phiếu', 'Nội Dung Diễn Giải', 'Số Tiền (₫)'];
+      formatSheetHeader(shC, cHeaders, '#7c2d12');
+      if (data.cashbook.length > 0) {
+        var cRows = data.cashbook.map(function(c, idx) {
+          return ['TC-' + (idx + 1), c.date, c.type, c.desc, Number(c.amount || 0)];
+        });
+        shC.getRange(2, 1, cRows.length, cHeaders.length).setValues(cRows);
+        shC.getRange(2, 5, cRows.length, 1).setNumberFormat('#,##0');
+      }
+      shC.autoResizeColumns(1, cHeaders.length);
     }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', sheetName: ss.getName(), sheetUrl: ss.getUrl() })).setMimeType(ContentService.MimeType.JSON);
+
+    capNhatBaoCaoTongQuan();
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'ok',
+      sheetName: ss.getName(),
+      sheetUrl: ss.getUrl(),
+      syncedAt: new Date().toLocaleString('vi-VN')
+    })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'error',
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
   }
 }</textarea>
-                    <p class="text-[11px] text-slate-500">* Khi Triển khai (Deploy) &rarr; Chọn loại <strong>Ứng dụng web (Web app)</strong> &rarr; Quyền truy cập: <strong>Bất kỳ ai (Anyone)</strong>.</p>
+                    <p class="text-[11px] text-slate-500">* Sau khi dán mã vào Apps Script: Bấm <strong>Lưu</strong> &rarr; Chọn hàm <strong>khoiTaoBangMau</strong> bấm <strong>Chạy (Run)</strong> để tạo 5 sheet &rarr; Bấm <strong>Triển khai (Deploy) &rarr; Bản triển khai mới &rarr; Ứng dụng web (Quyền truy cập: Bất kỳ ai)</strong>.</p>
                 </div>
             </div>
         </div>
@@ -1566,27 +1723,61 @@ function doPost(e) {
             try {
                 const res = await fetch(`${googleSheetUrl}?action=pull`);
                 const data = await res.json();
-                if (data.status === 'ok' && Array.isArray(data.productsRows) && data.productsRows.length > 1) {
-                    const rows = data.productsRows.slice(1);
-                    rows.forEach(r => {
-                        const sku = String(r[0] || '').trim();
-                        const existing = products.find(p => p.sku === sku);
-                        if (existing) {
-                            existing.name = r[1] || existing.name;
-                            existing.category = r[2] || existing.category;
-                            existing.cost = Number(r[3]) || existing.cost;
-                            existing.price = Number(r[4]) || existing.price;
-                            existing.stock = Number(r[5]) >= 0 ? Number(r[5]) : existing.stock;
+                if (data.status === 'ok') {
+                    let updatedCount = 0;
+                    // 1. Tải lại danh sách Hàng Hóa & Tồn Kho từ Sheet
+                    if (Array.isArray(data.productsRows) && data.productsRows.length > 1) {
+                        const pRows = data.productsRows.slice(1);
+                        const syncedProducts = [];
+                        pRows.forEach((r, idx) => {
+                            const sku = String(r[0] || '').trim();
+                            if (!sku) return;
+                            const oldItem = products.find(p => p.sku === sku);
+                            syncedProducts.push({
+                                id: oldItem ? oldItem.id : (Date.now() + idx),
+                                sku: sku,
+                                name: String(r[1] || (oldItem ? oldItem.name : 'Thiết bị mới')),
+                                category: String(r[2] || (oldItem ? oldItem.category : 'Khóa Thông Minh')),
+                                cost: Number(r[3]) || 0,
+                                price: Number(r[4]) || 0,
+                                stock: Number(r[5]) >= 0 ? Number(r[5]) : 0,
+                                sold: Number(r[6]) || 0,
+                                img: String(r[9] || (oldItem ? oldItem.img : 'https://placehold.co/200x200/0f172a/10b981?text=HAI+LAN'))
+                            });
+                        });
+                        if (syncedProducts.length > 0) {
+                            products = syncedProducts;
+                            updatedCount++;
                         }
-                    });
-                    saveCloudState();
-                    refreshAllUI();
-                    showToast('Đã tải dữ liệu tồn kho mới nhất từ Google Sheet về!');
-                } else {
-                    showToast('Sheet chưa có dữ liệu hàng hóa để tải về.', 'info');
+                    }
+
+                    // 2. Cập nhật trạng thái thanh toán & lắp đặt hóa đơn nếu nhân viên sửa trực tiếp trên Sheet
+                    if (Array.isArray(data.invoicesRows) && data.invoicesRows.length > 1) {
+                        const iRows = data.invoicesRows.slice(1);
+                        iRows.forEach(r => {
+                            const invId = String(r[0] || '').trim();
+                            const existingInv = invoices.find(i => i.id === invId);
+                            if (existingInv) {
+                                if (r[10]) existingInv.paymentStatus = String(r[10]).trim();
+                                if (r[11]) existingInv.installStatus = String(r[11]).trim();
+                            }
+                        });
+                        updatedCount++;
+                    }
+
+                    if (updatedCount > 0) {
+                        saveLocalCache();
+                        if (isCloudWritable && auth.currentUser) {
+                            await setDoc(COMPANY_DOC_REF, { products, invoices, updatedAt: new Date().toISOString() }, { merge: true });
+                        }
+                        refreshAllUI();
+                        showToast('Đã đồng bộ 2 chiều dữ liệu từ Google Sheets về Web App!');
+                    } else {
+                        showToast('Google Sheet hiện chưa có dữ liệu mới để tải về.', 'info');
+                    }
                 }
             } catch (err) {
-                showToast('Lỗi tải dữ liệu từ Google Sheet!', 'error');
+                showToast('Lỗi tải dữ liệu từ Google Sheet! Hãy kiểm tra lại bản triển khai mới.', 'error');
             }
         }
 
