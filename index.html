@@ -52,6 +52,58 @@
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
+    <!-- ========================================================= -->
+    <!-- MÀN HÌNH ĐĂNG NHẬP BẢO MẬT ADMIN (MÃ PIN: 215151365)      -->
+    <!-- ========================================================= -->
+    <div id="admin-login-screen" class="fixed inset-0 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white/95 backdrop-blur-md rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-blue-400/20">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-lg mx-auto mb-4">
+                    <i data-lucide="shield-lock" class="w-9 h-9"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 tracking-wider uppercase mb-2">
+                    Cổng Quản Trị Doanh Nghiệp
+                </span>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">CÔNG TY TNHH HẢI LÂN</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Hệ thống Quản lý Khóa Thông Minh, Camera & Kho Vận</p>
+            </div>
+
+            <form onsubmit="handleAdminLogin(event)" class="mt-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Mã PIN Quản Trị Viên (Admin)
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="admin-pin-input" required autofocus placeholder="Nhập mã PIN đăng nhập..." class="w-full pl-10 pr-10 py-3 text-base font-mono tracking-widest border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20">
+                        <button type="button" onclick="togglePinVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p id="login-error-msg" class="text-xs text-red-600 font-medium mt-1.5 hidden">
+                        Mã PIN không chính xác. Vui lòng kiểm tra lại!
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-600">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="remember-session" checked class="rounded text-blue-600">
+                        <span>Duy trì phiên làm việc trên máy này</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    Đăng Nhập Hệ Thống
+                </button>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 text-center text-xs text-slate-400">
+                Bảo mật dữ liệu nội bộ &bull; Hải Lân SmartTech ERP v2.5
+            </div>
+        </div>
+    </div>
+
     <!-- Thông báo Toast (Thay thế alert) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -65,9 +117,9 @@
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">CÔNG TY TNHH HẢI LÂN</h1>
+                        <h1 id="header-company-name" class="font-bold text-base sm:text-lg text-slate-900 leading-tight">CÔNG TY TNHH HẢI LÂN</h1>
                         <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-100 text-emerald-800">
-                            Smart Lock & CCTV
+                            Admin Pro
                         </span>
                     </div>
                     <p class="text-xs text-slate-500 hidden sm:block">Hệ thống quản lý bán hàng, kho vận & đồng bộ Google Sheets trực tuyến</p>
@@ -75,18 +127,22 @@
             </div>
 
             <!-- Các nút tiện ích nhanh -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <button onclick="openSheetSyncModal()" id="btn-sync-status" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors shadow-sm">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="openSheetSyncModal()" id="btn-sync-status" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors shadow-sm">
                     <i data-lucide="cloud-upload" class="w-4 h-4 text-emerald-600"></i>
-                    <span>Đồng Bộ Google Sheet</span>
+                    <span class="hidden md:inline">Đồng Bộ Sheet</span>
                 </button>
-                <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-sm" title="Tải xuống file Excel/CSV">
+                <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-sm" title="Tải xuống file Excel/CSV">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4 text-blue-600"></i>
-                    <span class="hidden md:inline">Xuất Excel</span>
+                    <span class="hidden lg:inline">Xuất Excel</span>
                 </button>
-                <button onclick="openTaxModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition-colors shadow-sm">
+                <button onclick="openTaxModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition-colors shadow-sm">
                     <i data-lucide="landmark" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Cổng Thuế</span>
+                </button>
+                <button onclick="lockSystem()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded-lg hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors" title="Khóa màn hình làm việc">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span class="hidden xl:inline">Khóa</span>
                 </button>
             </div>
         </div>
@@ -94,31 +150,39 @@
         <!-- Thanh Tabs kiểu Google Sheets -->
         <div class="bg-slate-100 px-4 sm:px-6 border-t border-slate-200 flex items-center justify-between overflow-x-auto">
             <div class="flex items-center space-x-1 py-1.5" role="tablist">
-                <button onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn active flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm border border-slate-200/60 transition-all whitespace-nowrap">
+                <button onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn active flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg bg-white text-blue-600 shadow-sm border border-slate-200/60 transition-all whitespace-nowrap">
                     <i data-lucide="table" class="w-4 h-4"></i>
-                    1. Bảng Hàng Hóa & Tồn Kho
+                    1. Kho Hàng
                 </button>
-                <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
+                <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
                     <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                    2. Bán Hàng & Lập Hóa Đơn
+                    2. Bán Hàng & Xuất HĐ
                 </button>
-                <button onclick="switchTab('invoices')" id="tab-invoices" class="tab-btn flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
+                <button onclick="switchTab('invoices')" id="tab-invoices" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
                     <i data-lucide="receipt" class="w-4 h-4"></i>
-                    3. Sổ Doanh Thu & Công Nợ
+                    3. Doanh Thu & Nợ
                     <span id="invoice-badge" class="ml-1 px-1.5 py-0.2 text-xs bg-blue-100 text-blue-700 rounded-full">2</span>
                 </button>
-                <button onclick="switchTab('cashbook')" id="tab-cashbook" class="tab-btn flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
+                <button onclick="switchTab('cashbook')" id="tab-cashbook" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
                     <i data-lucide="book-open-check" class="w-4 h-4"></i>
-                    4. Sổ Thu Chi & Chi Phí
+                    4. Sổ Thu Chi
                 </button>
-                <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
+                <button onclick="switchTab('warranty')" id="tab-warranty" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
+                    <i data-lucide="wrench" class="w-4 h-4"></i>
+                    5. Bảo Hành & Lắp Đặt
+                </button>
+                <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
                     <i data-lucide="pie-chart" class="w-4 h-4"></i>
-                    5. Báo Cáo & Tạm Tính Thuế
+                    6. Báo Cáo Thuế
+                </button>
+                <button onclick="switchTab('admin')" id="tab-admin" class="tab-btn flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    7. Quản Trị Admin
                 </button>
             </div>
-            <div id="sync-indicator-bar" class="hidden xl:flex items-center gap-2 text-xs text-slate-500 py-1">
+            <div id="sync-indicator-bar" class="hidden 2xl:flex items-center gap-2 text-xs text-slate-500 py-1">
                 <span id="sync-dot" class="inline-block w-2 h-2 rounded-full bg-amber-500"></span>
-                <span id="sync-text">Chưa kết nối Google Sheet (Lưu cục bộ)</span>
+                <span id="sync-text">Chưa kết nối Google Sheet</span>
             </div>
         </div>
     </header>
@@ -182,59 +246,55 @@
     <main class="flex-1 max-w-full mx-auto w-full px-4 sm:px-6 py-4 no-print">
 
         <!-- ========================================================= -->
-        <!-- TAB 1: BẢNG TÍNH HÀNG HÓA & TỒN KHO (GOOGLE SHEET STYLE)   -->
+        <!-- TAB 1: BẢNG TÍNH HÀNG HÓA & TỒN KHO (GOOGLE SHEET)        -->
         <!-- ========================================================= -->
         <div id="view-inventory" class="view-section space-y-4">
-            <!-- Thanh công cụ lọc và thêm dòng -->
-            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="relative flex-1 sm:w-64">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <div class="relative flex-1 min-w-[200px] max-w-sm">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="search-inventory" onkeyup="renderInventoryTable()" placeholder="Tìm mã SP, tên khóa, camera..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                        <input type="text" id="search-inventory" onkeyup="renderInventoryTable()" placeholder="Tìm mã SKU, tên khóa, camera..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
                     </div>
-                    <select id="filter-category" onchange="renderInventoryTable()" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500">
+                    <select id="filter-category" onchange="renderInventoryTable()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500">
                         <option value="ALL">Tất cả danh mục</option>
                         <option value="Khóa thông minh">Khóa thông minh</option>
                         <option value="Camera giám sát">Camera giám sát</option>
-                        <option value="Nhà thông minh">Thiết bị SmartHome</option>
-                        <option value="Phụ kiện & Lắp đặt">Phụ kiện & Vật tư</option>
+                        <option value="Nhà thông minh">Nhà thông minh</option>
+                        <option value="Phụ kiện & Lắp đặt">Phụ kiện & Lắp đặt</option>
                     </select>
                 </div>
-
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-500 hidden xl:inline italic">* Bấm trực tiếp vào ô số lượng hoặc giá để sửa như Excel</span>
-                    <button onclick="openAddProductModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        Thêm Sản Phẩm Mới
+                    <span class="text-xs text-slate-500 hidden sm:inline">💡 Bấm trực tiếp vào ô để sửa như Google Sheet</span>
+                    <button onclick="openAddProductModal()" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-colors">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Thêm Sản Phẩm
                     </button>
                 </div>
             </div>
 
-            <!-- Bảng tính Spreadsheet -->
             <div class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="bg-slate-100 border-b border-slate-300 text-slate-600 font-semibold select-none">
-                                <th class="w-10 py-2.5 px-2 text-center border-r border-slate-300 bg-slate-200/70">#</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 text-center w-16">Hình Ảnh</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 min-w-[100px]">Mã Hàng (SKU)</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 min-w-[230px]">Tên Sản Phẩm / Thiết Bị</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 min-w-[140px]">Danh Mục</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 text-right min-w-[120px]">Giá Nhập (₫)</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 text-right min-w-[120px]">Giá Bán (₫)</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 text-center min-w-[90px] bg-blue-50/50">Tồn Kho</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 text-center min-w-[80px]">Đã Bán</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 text-right min-w-[130px]">Tổng Vốn Tồn</th>
-                                <th class="py-2.5 px-3 border-r border-slate-300 text-center min-w-[110px]">Trạng Thái</th>
-                                <th class="py-2.5 px-2 text-center min-w-[80px]">Thao Tác</th>
+                            <tr class="bg-slate-100 border-b border-slate-300 text-slate-600 font-semibold text-xs uppercase">
+                                <th class="py-2.5 px-2 text-center border-r border-slate-300 w-10">#</th>
+                                <th class="py-2.5 px-2 text-center border-r border-slate-300 w-16">Ảnh</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 w-28">Mã SKU</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 min-w-[240px]">Tên Sản Phẩm / Model</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 w-40">Danh Mục</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 text-right w-32">Giá Nhập</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 text-right w-32">Giá Bán</th>
+                                <th class="py-2.5 px-2 border-r border-slate-300 text-center w-24 bg-blue-50/50">Tồn Kho</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 text-center w-24">Đã Bán</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 text-right w-36">Tổng Vốn Tồn</th>
+                                <th class="py-2.5 px-3 border-r border-slate-300 text-center w-28">Trạng Thái</th>
+                                <th class="py-2.5 px-2 text-center w-24">Thao Tác</th>
                             </tr>
                         </thead>
                         <tbody id="inventory-tbody" class="divide-y divide-slate-200">
-                            <!-- Dữ liệu render bằng JS -->
+                            <!-- Render bằng JS -->
                         </tbody>
-                        <tfoot id="inventory-tfoot" class="bg-slate-50 border-t-2 border-slate-300 font-semibold text-slate-800">
-                            <!-- Dòng tổng cộng kiểu Excel -->
+                        <tfoot id="inventory-tfoot" class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-800">
+                            <!-- Tổng hợp bằng JS -->
                         </tfoot>
                     </table>
                 </div>
@@ -246,101 +306,81 @@
         <!-- ========================================================= -->
         <div id="view-pos" class="view-section hidden">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Cột trái: Chọn sản phẩm -->
-                <div class="lg:col-span-7 bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col h-[calc(100vh-260px)] min-h-[500px]">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
-                        <h2 class="font-bold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="grid" class="w-5 h-5 text-blue-600"></i>
-                            Danh Mục Thiết Bị Hải Lân
-                        </h2>
-                        <div class="relative w-full sm:w-64">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="search-pos" onkeyup="renderPOSProducts()" placeholder="Tìm nhanh thiết bị..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                <!-- Cột trái: Danh sách thiết bị -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="search-pos" onkeyup="renderPOSProducts()" placeholder="Tìm nhanh khóa thông minh, camera để thêm vào đơn..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
                         </div>
-                    </div>
-
-                    <!-- Lưới sản phẩm -->
-                    <div id="pos-product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pt-3 pr-1 flex-1">
-                        <!-- Render bằng JS -->
+                        <div id="pos-product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 max-h-[62vh] overflow-y-auto pr-1">
+                            <!-- Render bằng JS -->
+                        </div>
                     </div>
                 </div>
 
-                <!-- Cột phải: Chi tiết Hóa Đơn Bán Hàng -->
-                <div class="lg:col-span-5 bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-                            <h2 class="font-bold text-slate-800 flex items-center gap-2">
-                                <i data-lucide="file-text" class="w-5 h-5 text-emerald-600"></i>
-                                Phiếu Xuất Kho & Hóa Đơn
-                            </h2>
-                            <span id="pos-invoice-code" class="text-xs font-mono font-semibold px-2.5 py-1 bg-slate-100 text-slate-700 rounded-md">HD-2026-003</span>
+                <!-- Cột phải: Phiếu thanh toán & Xuất hóa đơn -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                        <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-blue-400"></i>
+                                <span class="font-bold text-sm">Lập Hóa Đơn Mới</span>
+                            </div>
+                            <span id="pos-invoice-code" class="text-xs font-mono bg-white/15 px-2.5 py-1 rounded">HD-2026-003</span>
                         </div>
 
-                        <!-- Thông tin khách hàng -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3 bg-slate-50 p-3 rounded-lg border border-slate-200/80">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Tên Khách Hàng / Công Ty *</label>
-                                <input type="text" id="cust-name" placeholder="VD: Anh Minh - Biệt thự Thảo Điền" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-blue-500">
+                        <div class="p-4 space-y-4">
+                            <!-- Thông tin khách hàng -->
+                            <div class="grid grid-cols-2 gap-2.5 text-xs">
+                                <input type="text" id="cust-name" placeholder="Tên khách hàng / Công ty" class="px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                                <input type="text" id="cust-phone" placeholder="Số điện thoại" class="px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                                <input type="text" id="cust-tax" placeholder="Mã số thuế (nếu xuất VAT)" class="px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                                <select id="pos-payment-method" class="px-3 py-2 border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-500">
+                                    <option value="Chuyển khoản">Chuyển khoản</option>
+                                    <option value="Tiền mặt">Tiền mặt</option>
+                                    <option value="Công nợ">Công nợ</option>
+                                </select>
+                                <input type="text" id="cust-address" placeholder="Địa chỉ lắp đặt thiết bị..." class="col-span-2 px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
                             </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Số Điện Thoại</label>
-                                <input type="text" id="cust-phone" placeholder="0909 xxx xxx" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-blue-500">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Mã Số Thuế (Nếu xuất VAT)</label>
-                                <input type="text" id="cust-tax" placeholder="031xxxxxxx" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-blue-500">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Địa chỉ lắp đặt</label>
-                                <input type="text" id="cust-address" placeholder="Quận/Huyện, TP..." class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-blue-500">
-                            </div>
-                        </div>
 
-                        <!-- Danh sách hàng trong giỏ -->
-                        <div class="mt-3">
-                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 flex justify-between">
-                                <span>Chi tiết hàng hóa</span>
-                                <button onclick="clearCart()" class="text-red-500 hover:underline font-normal">Xóa giỏ hàng</button>
-                            </div>
-                            <div id="pos-cart-list" class="max-h-52 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-lg p-2 bg-white">
-                                <div class="text-center py-8 text-slate-400 text-sm">
-                                    Chưa có sản phẩm nào được chọn.<br>Bấm vào sản phẩm bên trái để thêm.
+                            <!-- Giỏ hàng -->
+                            <div class="border-t border-b border-slate-200 py-2">
+                                <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
+                                    <span>Sản phẩm đã chọn</span>
+                                    <button onclick="clearCart()" class="text-red-500 hover:underline">Xóa hết</button>
+                                </div>
+                                <div id="pos-cart-list" class="divide-y divide-slate-100 max-h-48 overflow-y-auto">
+                                    <div class="text-center py-8 text-slate-400 text-sm">Chưa có sản phẩm nào được chọn.<br>Bấm vào sản phẩm bên trái để thêm.</div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- Tính tiền & Thuế VAT -->
-                    <div class="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                        <div class="flex justify-between text-sm text-slate-600">
-                            <span>Tạm tính tiền hàng:</span>
-                            <span id="pos-subtotal" class="font-medium">0 ₫</span>
-                        </div>
-                        <div class="flex items-center justify-between text-sm text-slate-600">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" id="pos-vat-check" checked onchange="calculateCartTotals()" class="rounded text-blue-600 focus:ring-blue-500">
-                                <span>Thuế GTGT (VAT 8% - Thiết bị điện tử)</span>
-                            </label>
-                            <span id="pos-vat-amount" class="font-medium">0 ₫</span>
-                        </div>
-                        <div class="flex items-center justify-between text-sm text-slate-600">
-                            <span>Phí lắp đặt / Giảm giá (₫):</span>
-                            <input type="number" id="pos-extra" value="0" step="50000" onchange="calculateCartTotals()" class="w-28 px-2 py-1 text-right text-sm border border-slate-300 rounded">
-                        </div>
-                        <div class="flex justify-between items-center pt-2 border-t border-slate-200">
-                            <span class="font-bold text-slate-800">TỔNG THANH TOÁN:</span>
-                            <span id="pos-total" class="text-xl font-bold text-blue-600">0 ₫</span>
-                        </div>
+                            <!-- Tính tiền & VAT -->
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Tạm tính tiền hàng:</span>
+                                    <span id="pos-subtotal" class="font-semibold text-slate-900">0 ₫</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="checkbox" id="pos-vat-check" checked onchange="calculateCartTotals()" class="rounded text-blue-600">
+                                        <span>Thuế GTGT (VAT 8%)</span>
+                                    </label>
+                                    <span id="pos-vat-amount" class="font-semibold text-slate-900">0 ₫</span>
+                                </div>
+                                <div class="flex items-center justify-between text-slate-600">
+                                    <span>Công lắp đặt / Phụ phí (₫):</span>
+                                    <input type="number" id="pos-extra" value="0" step="50000" onchange="calculateCartTotals()" class="w-28 px-2 py-1 text-right border border-slate-300 rounded-md text-xs font-semibold">
+                                </div>
+                                <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-base font-bold text-blue-700">
+                                    <span>TỔNG THANH TOÁN:</span>
+                                    <span id="pos-total" class="text-xl">0 ₫</span>
+                                </div>
+                            </div>
 
-                        <div class="grid grid-cols-2 gap-2 pt-2">
-                            <select id="pos-payment-method" class="px-3 py-2.5 text-sm font-medium border border-slate-300 rounded-lg bg-slate-50">
-                                <option value="Chuyển khoản công ty">Chuyển khoản NH</option>
-                                <option value="Tiền mặt">Tiền mặt</option>
-                                <option value="Công nợ">Ghi công nợ khách</option>
-                            </select>
-                            <button onclick="completeSale()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-sm">
-                                <i data-lucide="check-circle" class="w-4 h-4"></i>
-                                Xuất Hóa Đơn & Đồng Bộ
+                            <button onclick="completeSale()" class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                                Xuất Hóa Đơn & Trừ Kho
                             </button>
                         </div>
                     </div>
@@ -349,39 +389,32 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- TAB 3: SỔ DOANH THU & QUẢN LÝ HÓA ĐƠN                     -->
+        <!-- TAB 3: SỔ DOANH THU, HÓA ĐƠN & QUẢN LÝ CÔNG NỢ            -->
         <!-- ========================================================= -->
         <div id="view-invoices" class="view-section hidden space-y-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="font-bold text-slate-800 text-base">Nhật Ký Bán Hàng & Quản Lý Công Nợ Hải Lân</h2>
-                    <p class="text-xs text-slate-500">Theo dõi chi tiết từng đơn hàng, thu hồi công nợ và xuất bản in hóa đơn giao khách</p>
+                    <h2 class="font-bold text-slate-800 text-base">Sổ Nhật Ký Bán Hàng, Hóa Đơn & Công Nợ</h2>
+                    <p class="text-xs text-slate-500">Quản lý toàn bộ hóa đơn đã xuất, theo dõi thu hồi công nợ và in phiếu bảo hành</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="syncAllToGoogleSheet()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100">
-                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                        Đẩy Lên Google Sheet
-                    </button>
-                    <button onclick="switchTab('pos')" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        Tạo Hóa Đơn Mới
-                    </button>
-                </div>
+                <button onclick="switchTab('pos')" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Tạo Đơn Mới
+                </button>
             </div>
 
             <div class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="bg-slate-100 border-b border-slate-300 text-slate-600 font-semibold">
-                                <th class="py-3 px-4 border-r border-slate-300">Mã Hóa Đơn</th>
+                            <tr class="bg-slate-100 border-b border-slate-300 text-slate-600 font-semibold text-xs uppercase">
+                                <th class="py-3 px-4 border-r border-slate-300">Mã HĐ</th>
                                 <th class="py-3 px-4 border-r border-slate-300">Ngày Lập</th>
                                 <th class="py-3 px-4 border-r border-slate-300">Khách Hàng / MST</th>
-                                <th class="py-3 px-4 border-r border-slate-300">Sản Phẩm Đã Mua</th>
-                                <th class="py-3 px-4 border-r border-slate-300 text-right">Tiền Thuế VAT</th>
-                                <th class="py-3 px-4 border-r border-slate-300 text-right">Tổng Thanh Toán</th>
+                                <th class="py-3 px-4 border-r border-slate-300">Chi Tiết Thiết Bị</th>
+                                <th class="py-3 px-4 border-r border-slate-300 text-right">Thuế VAT</th>
+                                <th class="py-3 px-4 border-r border-slate-300 text-right">Tổng Tiền</th>
                                 <th class="py-3 px-4 border-r border-slate-300 text-center">Trạng Thái TT</th>
-                                <th class="py-3 px-4 text-center">In / Xem</th>
+                                <th class="py-3 px-4 text-center">Hóa Đơn</th>
                             </tr>
                         </thead>
                         <tbody id="invoices-tbody" class="divide-y divide-slate-200">
@@ -393,23 +426,20 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- TAB 4: SỔ THU CHI & CHI PHÍ VẬN HÀNH DOANH NGHIỆP         -->
+        <!-- TAB 4: SỔ THU CHI & CHI PHÍ VẬN HÀNH                      -->
         <!-- ========================================================= -->
         <div id="view-cashbook" class="view-section hidden space-y-4">
-            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="font-bold text-slate-800 text-base">Sổ Quỹ Thu Chi & Chi Phí Lắp Đặt / Nhập Hàng</h2>
-                    <p class="text-xs text-slate-500">Ghi nhận chi phí xăng xe thợ lắp đặt, nhập hàng nhà cung cấp, tiền thuê mặt bằng...</p>
-                </div>
-                <form onsubmit="handleAddExpense(event)" class="flex flex-wrap items-center gap-2">
-                    <select id="cb-type" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
-                        <option value="CHI">Khoản Chi (-)</option>
-                        <option value="THU">Khoản Thu Khác (+)</option>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <h2 class="font-bold text-slate-800 text-base mb-3">Ghi Nhận Phiếu Thu / Phiếu Chi Vận Hành</h2>
+                <form onsubmit="handleAddExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm">
+                    <select id="cb-type" class="sm:col-span-2 px-3 py-2 border border-slate-300 rounded-lg bg-white font-medium">
+                        <option value="CHI">Phiếu Chi (-)</option>
+                        <option value="THU">Phiếu Thu (+)</option>
                     </select>
-                    <input type="text" id="cb-desc" required placeholder="Nội dung (VD: Nhập khóa Kaadas, chi phí thợ...)" class="px-3 py-2 text-sm border border-slate-300 rounded-lg w-60">
-                    <input type="number" id="cb-amount" required min="1000" step="1000" placeholder="Số tiền (₫)" class="px-3 py-2 text-sm border border-slate-300 rounded-lg w-36">
-                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Ghi Sổ
+                    <input type="text" id="cb-desc" required placeholder="Nội dung (VD: Xăng xe kỹ thuật lắp khóa, mua dây mạng...)" class="sm:col-span-6 px-3 py-2 border border-slate-300 rounded-lg">
+                    <input type="number" id="cb-amount" required min="1000" step="1000" placeholder="Số tiền (₫)" class="sm:col-span-2 px-3 py-2 border border-slate-300 rounded-lg">
+                    <button type="submit" class="sm:col-span-2 py-2 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg transition-colors">
+                        Lưu Sổ Quỹ
                     </button>
                 </form>
             </div>
@@ -418,11 +448,11 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="bg-slate-100 border-b border-slate-300 text-slate-600 font-semibold">
-                                <th class="py-3 px-4 border-r border-slate-300 w-36">Thời Gian</th>
-                                <th class="py-3 px-4 border-r border-slate-300 w-28 text-center">Loại Phiếu</th>
+                            <tr class="bg-slate-100 border-b border-slate-300 text-slate-600 font-semibold text-xs uppercase">
+                                <th class="py-3 px-4 border-r border-slate-300 w-40">Thời Gian</th>
+                                <th class="py-3 px-4 border-r border-slate-300 text-center w-32">Loại Phiếu</th>
                                 <th class="py-3 px-4 border-r border-slate-300">Nội Dung Thu / Chi</th>
-                                <th class="py-3 px-4 border-r border-slate-300 text-right w-40">Số Tiền (₫)</th>
+                                <th class="py-3 px-4 border-r border-slate-300 text-right w-40">Số Tiền</th>
                                 <th class="py-3 px-4 text-center w-20">Xóa</th>
                             </tr>
                         </thead>
@@ -435,20 +465,18 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- TAB 5: BÁO CÁO DOANH SỐ & TẠM TÍNH THUẾ                   -->
+        <!-- TAB 5: QUẢN LÝ BẢO HÀNH & LẮP ĐẶT KỸ THUẬT                -->
         <!-- ========================================================= -->
-        <!-- TAB 3: SỔ DOANH THU & QUẢN LÝ HÓA ĐƠN                     -->
-        <!-- ========================================================= -->
-        <div id="view-invoices" class="view-section hidden space-y-4">
+        <div id="view-warranty" class="view-section hidden space-y-4">
             <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="font-bold text-slate-800 text-base">Nhật Ký Bán Hàng & Hóa Đơn Công Ty TNHH Hải Lân</h2>
-                    <p class="text-xs text-slate-500">Theo dõi chi tiết từng đơn hàng, trạng thái thanh toán và xuất bản in hóa đơn giao khách</p>
+                    <h2 class="font-bold text-slate-800 text-base">Theo Dõi Lịch Lắp Đặt & Bảo Hành Thiết Bị (24 Tháng)</h2>
+                    <p class="text-xs text-slate-500">Tự động trích xuất từ các hóa đơn bán khóa thông minh và camera của Công ty Hải Lân</p>
                 </div>
-                <button onclick="switchTab('pos')" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    Tạo Hóa Đơn Mới
-                </button>
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-warranty" onkeyup="renderWarrantyTable()" placeholder="Tìm SĐT khách, mã hóa đơn..." class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                </div>
             </div>
 
             <div class="bg-white border border-slate-300 rounded-xl shadow-sm overflow-hidden">
@@ -456,17 +484,14 @@
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
                             <tr class="bg-slate-100 border-b border-slate-300 text-slate-600 font-semibold">
-                                <th class="py-3 px-4 border-r border-slate-300">Mã Hóa Đơn</th>
-                                <th class="py-3 px-4 border-r border-slate-300">Ngày Lập</th>
-                                <th class="py-3 px-4 border-r border-slate-300">Khách Hàng / MST</th>
-                                <th class="py-3 px-4 border-r border-slate-300">Sản Phẩm Đã Mua</th>
-                                <th class="py-3 px-4 border-r border-slate-300 text-right">Tiền Thuế VAT</th>
-                                <th class="py-3 px-4 border-r border-slate-300 text-right">Tổng Thanh Toán</th>
-                                <th class="py-3 px-4 border-r border-slate-300 text-center">Hình Thức</th>
-                                <th class="py-3 px-4 text-center">In / Xem</th>
+                                <th class="py-3 px-4 border-r border-slate-300">Mã HĐ / Ngày Lắp</th>
+                                <th class="py-3 px-4 border-r border-slate-300">Khách Hàng & Địa Chỉ</th>
+                                <th class="py-3 px-4 border-r border-slate-300">Thiết Bị Lắp Đặt</th>
+                                <th class="py-3 px-4 border-r border-slate-300 text-center">Hạn Bảo Hành</th>
+                                <th class="py-3 px-4 text-center">Tiến Độ Kỹ Thuật</th>
                             </tr>
                         </thead>
-                        <tbody id="invoices-tbody" class="divide-y divide-slate-200">
+                        <tbody id="warranty-tbody" class="divide-y divide-slate-200">
                             <!-- Render bằng JS -->
                         </tbody>
                     </table>
@@ -475,7 +500,7 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- TAB 4: BÁO CÁO DOANH SỐ & TẠM TÍNH THUẾ                   -->
+        <!-- TAB 6: BÁO CÁO DOANH SỐ & TẠM TÍNH THUẾ                   -->
         <!-- ========================================================= -->
         <div id="view-analytics" class="view-section hidden space-y-5">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -532,121 +557,135 @@
             </div>
         </div>
 
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- MODAL 1: CỔNG LIÊN KẾT NỘP THUẾ & TIỆN ÍCH DOANH NGHIỆP    -->
-    <!-- ========================================================= -->
-    <div id="tax-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
-            <div class="bg-gradient-to-r from-slate-900 to-blue-900 p-5 text-white flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="p-2 bg-white/10 rounded-xl">
-                        <i data-lucide="landmark" class="w-6 h-6 text-amber-400"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-lg">Trung Tâm Thuế Điện Tử & Tiện Ích Hải Lân</h3>
-                        <p class="text-xs text-blue-200">Truy cập nhanh các cổng dịch vụ công quốc gia & tra cứu hóa đơn</p>
-                    </div>
-                </div>
-                <button onclick="closeTaxModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-white">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
-                <!-- Thông tin MST Công ty -->
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <span class="text-xs font-semibold text-amber-800 uppercase">Hồ Sơ Pháp Lý Doanh Nghiệp</span>
-                        <p class="font-bold text-slate-900 text-sm mt-0.5">CÔNG TY TNHH HẢI LÂN</p>
-                        <div class="flex items-center gap-2 mt-1">
-                            <span class="text-xs text-slate-600">MST Công Ty:</span>
-                            <input type="text" id="company-mst-input" value="0318945672" class="px-2 py-0.5 text-xs font-mono font-bold bg-white border border-amber-300 rounded w-32">
-                        </div>
-                    </div>
-                    <button onclick="copyCompanyMST()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        Copy MST để đăng nhập Thuế
-                    </button>
-                </div>
-
-                <!-- Danh sách liên kết trực tiếp -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <a href="https://thuedientu.gdt.gov.vn/" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all flex items-start gap-3">
-                        <div class="p-2.5 bg-red-100 text-red-600 rounded-lg group-hover:scale-105 transition-transform">
-                            <i data-lucide="globe" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800 group-hover:text-blue-600 flex items-center gap-1">
-                                Thuế Điện Tử (eTax)
-                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            </h4>
-                            <p class="text-xs text-slate-500 mt-1">Nộp tờ khai thuế GTGT, TNDN, thuế môn bài và nộp tiền thuế trực tuyến.</p>
-                        </div>
-                    </a>
-
-                    <a href="https://hoadondientu.gdt.gov.vn/" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all flex items-start gap-3">
-                        <div class="p-2.5 bg-blue-100 text-blue-600 rounded-lg group-hover:scale-105 transition-transform">
-                            <i data-lucide="file-check-2" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800 group-hover:text-blue-600 flex items-center gap-1">
-                                Cổng Hóa Đơn Điện Tử
-                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            </h4>
-                            <p class="text-xs text-slate-500 mt-1">Tra cứu hóa đơn đầu vào/đầu ra của Tổng Cục Thuế chuẩn Nghị định 123.</p>
-                        </div>
-                    </a>
-
-                    <a href="https://tracuunnt.gdt.gov.vn/tcnnt/mstdn.jsp" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all flex items-start gap-3">
-                        <div class="p-2.5 bg-emerald-100 text-emerald-600 rounded-lg group-hover:scale-105 transition-transform">
-                            <i data-lucide="search-check" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-sm text-slate-800 group-hover:text-blue-600 flex items-center gap-1">
-                                Tra Cứu MST Khách Hàng
-                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            </h4>
-                            <p class="text-xs text-slate-500 mt-1">Kiểm tra thông tin công ty đối tác, nhà thầu trước khi xuất hóa đơn VAT.</p>
-                        </div>
-                    </a>
-
-                    <a href="https://dichvucong.gov.vn/" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all flex items-start gap-3">
-                        <div class="p-2.5 bg-purple-100 text-purple-600 rounded-lg group-hover:scale-105 transition-transform">
+        <!-- ========================================================= -->
+        <!-- TAB 7: TRUNG TÂM QUẢN TRỊ ADMIN & SAO LƯU HỆ THỐNG        -->
+        <!-- ========================================================= -->
+        <div id="view-admin" class="view-section hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Cột 1: Thông tin Doanh Nghiệp trên Hóa Đơn -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200">
+                        <div class="p-2 bg-blue-100 text-blue-700 rounded-lg">
                             <i data-lucide="building-2" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h4 class="font-bold text-sm text-slate-800 group-hover:text-blue-600 flex items-center gap-1">
-                                Cổng Dịch Vụ Công QG
-                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            </h4>
-                            <p class="text-xs text-slate-500 mt-1">Thủ tục hành chính doanh nghiệp, bảo hiểm xã hội và đăng ký kinh doanh.</p>
+                            <h3 class="font-bold text-slate-800">Hồ Sơ Công Ty Trên Hóa Đơn</h3>
+                            <p class="text-xs text-slate-500">Tự động cập nhật vào mẫu in phiếu bảo hành</p>
                         </div>
-                    </a>
+                    </div>
+                    <form onsubmit="saveCompanySettings(event)" class="space-y-3 text-sm">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tên Doanh Nghiệp</label>
+                            <input type="text" id="cfg-company-name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mã Số Thuế (MST)</label>
+                            <input type="text" id="cfg-company-mst" required class="w-full px-3 py-2 font-mono border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Hotline CSKH & Kỹ Thuật</label>
+                            <input type="text" id="cfg-company-phone" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Địa Chỉ Trụ Sở / Showroom</label>
+                            <input type="text" id="cfg-company-address" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors">
+                            Lưu Thông Tin Công Ty
+                        </button>
+                    </form>
                 </div>
 
-                <!-- Lịch nhắc hạn nộp thuế -->
-                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                    <h4 class="font-bold text-xs uppercase text-slate-600 mb-2 flex items-center gap-1.5">
-                        <i data-lucide="calendar-clock" class="w-4 h-4 text-blue-600"></i>
-                        Lịch Nhắc Thời Hạn Nộp Thuế Định Kỳ (Dành cho Công ty TNHH)
-                    </h4>
-                    <ul class="text-xs text-slate-600 space-y-1.5">
-                        <li class="flex items-center justify-between">
-                            <span>• Kê khai & nộp thuế GTGT theo Quý:</span>
-                            <span class="font-semibold text-slate-800">Ngày cuối cùng của tháng đầu quý sau</span>
-                        </li>
-                        <li class="flex items-center justify-between">
-                            <span>• Tạm nộp thuế TNDN theo Quý:</span>
-                            <span class="font-semibold text-slate-800">Ngày 30 của tháng đầu quý sau</span>
-                        </li>
-                        <li class="flex items-center justify-between">
-                            <span>• Lệ phí Môn bài hàng năm:</span>
-                            <span class="font-semibold text-slate-800">Chậm nhất ngày 30/01 hàng năm</span>
-                        </li>
-                    </ul>
+                <!-- Cột 2: Bảo mật & Đổi Mã PIN Admin -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200">
+                        <div class="p-2 bg-amber-100 text-amber-700 rounded-lg">
+                            <i data-lucide="key-round" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-800">Bảo Mật & Đổi Mã PIN Admin</h3>
+                            <p class="text-xs text-slate-500">Mã PIN mặc định ban đầu: 215151365</p>
+                        </div>
+                    </div>
+                    <form onsubmit="changeAdminPin(event)" class="space-y-3 text-sm">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mã PIN Hiện Tại</label>
+                            <input type="password" id="old-admin-pin" required placeholder="Nhập mã PIN hiện tại" class="w-full px-3 py-2 font-mono border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mã PIN Mới</label>
+                            <input type="password" id="new-admin-pin" required minlength="4" placeholder="Nhập mã PIN mới (ít nhất 4 số)" class="w-full px-3 py-2 font-mono border border-slate-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Xác Nhận Mã PIN Mới</label>
+                            <input type="password" id="confirm-admin-pin" required minlength="4" placeholder="Nhập lại mã PIN mới" class="w-full px-3 py-2 font-mono border border-slate-300 rounded-lg">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg transition-colors">
+                            Cập Nhật Mã PIN Mới
+                        </button>
+                    </form>
                 </div>
+
+                <!-- Cột 3: Sao lưu & Khôi phục Dữ liệu -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-2.5 pb-3 border-b border-slate-200">
+                            <div class="p-2 bg-emerald-100 text-emerald-700 rounded-lg">
+                                <i data-lucide="database-backup" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800">Sao Lưu & Khôi Phục Dữ Liệu</h3>
+                                <p class="text-xs text-slate-500">Tải file dự phòng toàn bộ kho, hóa đơn, thu chi</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <button onclick="downloadBackupJSON()" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 text-sm">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                Tải File Sao Lưu Toàn Hệ Thống (.JSON)
+                            </button>
+
+                            <label class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-lg border border-slate-300 transition-colors flex items-center justify-center gap-2 text-sm cursor-pointer">
+                                <i data-lucide="upload" class="w-4 h-4 text-blue-600"></i>
+                                Khôi Phục Dữ Liệu Từ File (.JSON)
+                                <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-200">
+                        <p class="text-xs text-slate-500 mb-2">Vùng nguy hiểm (Reset dữ liệu về mặc định ban đầu):</p>
+                        <button onclick="resetDefaultData()" class="w-full py-2 px-3 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold rounded-lg text-xs transition-colors">
+                            Khôi Phục Dữ Liệu Mẫu Ban Đầu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: XEM TRƯỚC & IN HÓA ĐƠN BẢO HÀNH                  -->
+    <!-- ========================================================= -->
+    <div id="invoice-preview-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-5 py-3.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between no-print">
+                <span class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                    <i data-lucide="printer" class="w-4 h-4 text-blue-600"></i>
+                    Bản In Hóa Đơn Kiêm Phiếu Bảo Hành
+                </span>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-xs">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> In Hóa Đơn / Xuất PDF
+                    </button>
+                    <button onclick="closeInvoicePreview()" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-600">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="printable-invoice-area" class="p-6 sm:p-8 overflow-y-auto bg-white text-slate-900">
+                <!-- Nội dung hóa đơn render bằng JS -->
             </div>
         </div>
     </div>
@@ -836,6 +875,66 @@ function doGet(e) {
         </div>
     </div>
 
+    <!-- ========================================================= -->
+    <!-- MODAL 5: CỔNG LIÊN KẾT THUẾ ĐIỆN TỬ & TRA CỨU MST         -->
+    <!-- ========================================================= -->
+    <div id="tax-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-600 to-orange-700 p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-white/15 rounded-xl">
+                        <i data-lucide="landmark" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg">Cổng Thuế Điện Tử & Tiện Ích Kế Toán</h3>
+                        <p class="text-xs text-amber-100">Truy cập nhanh hệ thống Tổng cục Thuế Việt Nam</p>
+                    </div>
+                </div>
+                <button onclick="closeTaxModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 text-sm">
+                <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-xl">
+                    <label class="block text-xs font-bold text-amber-900 uppercase mb-1.5">Mã Số Thuế Công Ty TNHH Hải Lân</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="company-mst-input" readonly value="0318945672" class="flex-1 px-3 py-2 font-mono font-bold text-base bg-white border border-amber-300 rounded-lg text-slate-900">
+                        <button onclick="copyCompanyMST()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-lg flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Copy MST
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5">
+                    <a href="https://thuedientu.gdt.gov.vn/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all flex items-center justify-between group">
+                        <div>
+                            <h4 class="font-bold text-slate-800 group-hover:text-blue-700">1. Cổng Thuế Điện Tử Doanh Nghiệp (eTax)</h4>
+                            <p class="text-xs text-slate-500">Kê khai thuế GTGT, TNDN, nộp thuế điện tử trực tuyến</p>
+                        </div>
+                        <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-blue-600"></i>
+                    </a>
+
+                    <a href="https://hoadondientu.gdt.gov.vn/" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all flex items-center justify-between group">
+                        <div>
+                            <h4 class="font-bold text-slate-800 group-hover:text-blue-700">2. Cổng Hóa Đơn Điện Tử Tổng Cục Thuế</h4>
+                            <p class="text-xs text-slate-500">Tra cứu & đối chiếu hóa đơn đầu vào/đầu ra hợp lệ</p>
+                        </div>
+                        <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-blue-600"></i>
+                    </a>
+
+                    <a href="https://tracuunnt.gdt.gov.vn/tcnnt/mstdn.jsp" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all flex items-center justify-between group">
+                        <div>
+                            <h4 class="font-bold text-slate-800 group-hover:text-blue-700">3. Tra Cứu Mã Số Thuế Khách Hàng / Đối Tác</h4>
+                            <p class="text-xs text-slate-500">Kiểm tra thông tin doanh nghiệp trước khi xuất hóa đơn đỏ</p>
+                        </div>
+                        <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-blue-600"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // ==========================================
         // 1. DỮ LIỆU KHỞI TẠO MẪU & LƯU TRỮ LOCAL
@@ -900,7 +999,59 @@ function doGet(e) {
         let invoices = JSON.parse(localStorage.getItem('hailan_invoices')) || defaultInvoices;
         let cashbook = JSON.parse(localStorage.getItem('hailan_cashbook')) || defaultCashbook;
         let googleSheetUrl = localStorage.getItem('hailan_gsheet_url') || '';
+        let adminPin = localStorage.getItem('hailan_admin_pin') || '215151365';
+        let companyInfo = JSON.parse(localStorage.getItem('hailan_company_info')) || {
+            name: 'CÔNG TY TNHH HẢI LÂN',
+            mst: '0318945672',
+            phone: '0934 011 365',
+            address: 'Trụ sở chính & Showroom Thiết Bị Thông Minh Hải Lân'
+        };
         let cart = [];
+
+        // ==========================================
+        // 1B. HỆ THỐNG ĐĂNG NHẬP & BẢO MẬT ADMIN
+        // ==========================================
+        function checkAdminAuth() {
+            const isAuth = sessionStorage.getItem('hailan_admin_logged') === 'true' || localStorage.getItem('hailan_admin_remember') === 'true';
+            if (isAuth) {
+                document.getElementById('admin-login-screen').classList.add('hidden');
+            } else {
+                document.getElementById('admin-login-screen').classList.remove('hidden');
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const inputPin = document.getElementById('admin-pin-input').value.trim();
+            const remember = document.getElementById('remember-session').checked;
+            const errEl = document.getElementById('login-error-msg');
+
+            if (inputPin === adminPin) {
+                errEl.classList.add('hidden');
+                sessionStorage.setItem('hailan_admin_logged', 'true');
+                if (remember) {
+                    localStorage.setItem('hailan_admin_remember', 'true');
+                }
+                document.getElementById('admin-pin-input').value = '';
+                document.getElementById('admin-login-screen').classList.add('hidden');
+                showToast('Đăng nhập quyền Quản Trị Viên thành công!');
+            } else {
+                errEl.classList.remove('hidden');
+                document.getElementById('admin-pin-input').focus();
+            }
+        }
+
+        function togglePinVisibility() {
+            const input = document.getElementById('admin-pin-input');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function lockSystem() {
+            sessionStorage.removeItem('hailan_admin_logged');
+            localStorage.removeItem('hailan_admin_remember');
+            document.getElementById('admin-login-screen').classList.remove('hidden');
+            showToast('Đã khóa hệ thống bảo mật!');
+        }
 
         function persistData(autoSync = true) {
             localStorage.setItem('hailan_products', JSON.stringify(products));
@@ -956,7 +1107,9 @@ function doGet(e) {
             if (tabName === 'pos') renderPOSProducts();
             if (tabName === 'invoices') renderInvoicesTable();
             if (tabName === 'cashbook') renderCashbookTable();
+            if (tabName === 'warranty') renderWarrantyTable();
             if (tabName === 'analytics') renderAnalytics();
+            if (tabName === 'admin') loadAdminSettingsForm();
         }
 
         // ==========================================
@@ -1341,15 +1494,15 @@ function doGet(e) {
             const inv = invoices.find(i => i.id === invoiceId);
             if (!inv) return;
 
-            const mst = document.getElementById('company-mst-input').value;
             const area = document.getElementById('printable-invoice-area');
 
             area.innerHTML = `
                 <div class="border-b-2 border-slate-800 pb-4 flex justify-between items-start">
                     <div>
-                        <h2 class="font-bold text-lg text-slate-900 uppercase">CÔNG TY TNHH HẢI LÂN</h2>
+                        <h2 class="font-bold text-lg text-slate-900 uppercase">${companyInfo.name}</h2>
                         <p class="text-xs text-slate-600 mt-0.5">Chuyên: Khóa Thông Minh - Camera Giám Sát - Giải Pháp Nhà Thông Minh</p>
-                        <p class="text-xs text-slate-600">MST: <strong>${mst}</strong> | Hotline CSKH & Bảo hành: 1900 6868</p>
+                        <p class="text-xs text-slate-600">Địa chỉ: ${companyInfo.address}</p>
+                        <p class="text-xs text-slate-600">MST: <strong>${companyInfo.mst}</strong> | Hotline CSKH & Bảo hành: <strong>${companyInfo.phone}</strong></p>
                     </div>
                     <div class="text-right">
                         <span class="text-xs font-mono bg-slate-100 px-2 py-1 rounded border border-slate-300">Số: ${inv.id}</span>
@@ -1427,7 +1580,7 @@ function doGet(e) {
                         <p class="text-slate-400 italic mt-1">(Ký, ghi rõ họ tên)</p>
                     </div>
                     <div>
-                        <p class="font-bold">ĐẠI DIỆN CÔNG TY TNHH HẢI LÂN</p>
+                        <p class="font-bold">ĐẠI DIỆN ${companyInfo.name}</p>
                         <p class="text-slate-400 italic mt-1">(Ký, đóng dấu)</p>
                     </div>
                 </div>
@@ -1684,8 +1837,172 @@ function doGet(e) {
             showToast('Đã xuất file Excel (.CSV) thành công!');
         }
 
+        // ==========================================
+        // 10. QUẢN LÝ BẢO HÀNH & TIỆN ÍCH ADMIN
+        // ==========================================
+        function toggleInstallStatus(invoiceId) {
+            const inv = invoices.find(i => i.id === invoiceId);
+            if (!inv) return;
+            inv.installDone = !inv.installDone;
+            persistData(false);
+            renderWarrantyTable();
+            showToast(`Đã cập nhật trạng thái lắp đặt đơn ${invoiceId}`);
+        }
+
+        function renderWarrantyTable() {
+            const tbody = document.getElementById('warranty-tbody');
+            const search = (document.getElementById('search-warranty')?.value || '').toLowerCase();
+
+            const filtered = invoices.filter(inv =>
+                inv.id.toLowerCase().includes(search) ||
+                inv.customerName.toLowerCase().includes(search) ||
+                (inv.customerPhone && inv.customerPhone.includes(search))
+            );
+
+            tbody.innerHTML = filtered.map(inv => {
+                const itemsList = inv.items.map(i => `• ${i.name} (SL: ${i.qty})`).join('<br>');
+                const isDone = inv.installDone !== false;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 border-r border-slate-200">
+                            <span class="font-mono font-bold text-blue-600">${inv.id}</span>
+                            <p class="text-xs text-slate-500 mt-0.5">${inv.date}</p>
+                        </td>
+                        <td class="py-3 px-4 border-r border-slate-200">
+                            <p class="font-semibold text-slate-800">${inv.customerName}</p>
+                            <p class="text-xs text-slate-500">${inv.customerPhone || 'Chưa có SĐT'} &bull; ${inv.customerAddress || 'Tại cửa hàng'}</p>
+                        </td>
+                        <td class="py-3 px-4 border-r border-slate-200 text-xs text-slate-700 leading-relaxed">
+                            ${itemsList}
+                        </td>
+                        <td class="py-3 px-4 border-r border-slate-200 text-center">
+                            <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                                Bảo hành 24 tháng
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="toggleInstallStatus('${inv.id}')" class="px-3 py-1 text-xs font-semibold rounded-full transition-colors ${isDone ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
+                                ${isDone ? '✓ Đã nghiệm thu lắp đặt' : '⏳ Chờ kỹ thuật lắp'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function applyCompanyBranding() {
+            document.getElementById('header-company-name').textContent = companyInfo.name;
+            const mstInput = document.getElementById('company-mst-input');
+            if (mstInput) mstInput.value = companyInfo.mst;
+        }
+
+        function loadAdminSettingsForm() {
+            document.getElementById('cfg-company-name').value = companyInfo.name;
+            document.getElementById('cfg-company-mst').value = companyInfo.mst;
+            document.getElementById('cfg-company-phone').value = companyInfo.phone;
+            document.getElementById('cfg-company-address').value = companyInfo.address;
+        }
+
+        function saveCompanySettings(e) {
+            e.preventDefault();
+            companyInfo = {
+                name: document.getElementById('cfg-company-name').value.trim(),
+                mst: document.getElementById('cfg-company-mst').value.trim(),
+                phone: document.getElementById('cfg-company-phone').value.trim(),
+                address: document.getElementById('cfg-company-address').value.trim()
+            };
+            localStorage.setItem('hailan_company_info', JSON.stringify(companyInfo));
+            applyCompanyBranding();
+            showToast('Đã lưu thông tin pháp lý Công ty!');
+        }
+
+        function changeAdminPin(e) {
+            e.preventDefault();
+            const oldPin = document.getElementById('old-admin-pin').value.trim();
+            const newPin = document.getElementById('new-admin-pin').value.trim();
+            const confirmPin = document.getElementById('confirm-admin-pin').value.trim();
+
+            if (oldPin !== adminPin) {
+                showToast('Mã PIN hiện tại không đúng!', 'error');
+                return;
+            }
+            if (newPin !== confirmPin) {
+                showToast('Xác nhận mã PIN mới không khớp!', 'error');
+                return;
+            }
+            adminPin = newPin;
+            localStorage.setItem('hailan_admin_pin', adminPin);
+            e.target.reset();
+            showToast('Đã đổi mã PIN Admin thành công!');
+        }
+
+        function downloadBackupJSON() {
+            const backupPayload = {
+                exportedAt: new Date().toISOString(),
+                companyInfo,
+                products,
+                invoices,
+                cashbook
+            };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_HaiLan_SmartTech_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Đã tải xuống file sao lưu toàn hệ thống!');
+        }
+
+        function restoreBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = JSON.parse(evt.target.result);
+                    if (data.products && data.invoices) {
+                        products = data.products;
+                        invoices = data.invoices;
+                        cashbook = data.cashbook || [];
+                        if (data.companyInfo) {
+                            companyInfo = data.companyInfo;
+                            localStorage.setItem('hailan_company_info', JSON.stringify(companyInfo));
+                            applyCompanyBranding();
+                        }
+                        persistData(false);
+                        renderInventoryTable();
+                        renderInvoicesTable();
+                        renderCashbookTable();
+                        showToast('Khôi phục dữ liệu từ file sao lưu thành công!');
+                    } else {
+                        showToast('File sao lưu không hợp lệ!', 'error');
+                    }
+                } catch (err) {
+                    showToast('Lỗi đọc file JSON!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDefaultData() {
+            localStorage.removeItem('hailan_products');
+            localStorage.removeItem('hailan_invoices');
+            localStorage.removeItem('hailan_cashbook');
+            products = JSON.parse(JSON.stringify(defaultProducts));
+            invoices = JSON.parse(JSON.stringify(defaultInvoices));
+            cashbook = JSON.parse(JSON.stringify(defaultCashbook));
+            renderInventoryTable();
+            renderInvoicesTable();
+            renderCashbookTable();
+            showToast('Đã khôi phục dữ liệu mẫu ban đầu!');
+        }
+
         // Khởi chạy ban đầu
         window.onload = () => {
+            checkAdminAuth();
+            applyCompanyBranding();
             updateSyncStatusUI();
             document.getElementById('invoice-badge').textContent = invoices.length;
             renderInventoryTable();
