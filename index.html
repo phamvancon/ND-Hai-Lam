@@ -636,8 +636,18 @@ service cloud.firestore {
                     </div>
                 </div>
                 <div>
-                    <label class="font-semibold text-xs text-slate-600">Link Hình Ảnh Sản Phẩm (Tùy chọn)</label>
-                    <input type="url" id="new-prod-img" placeholder="https://..." class="w-full mt-1 border border-slate-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-600">
+                    <label class="font-semibold text-xs text-slate-600">Link Hình Ảnh Sản Phẩm hoặc Tải Lên Từ Thiết Bị</label>
+                    <div class="flex items-center gap-2 mt-1">
+                        <input type="url" id="new-prod-img" placeholder="Dán link ảnh https://... hoặc bấm Tải ảnh" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-600">
+                        <label class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer shrink-0 flex items-center gap-1.5">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Tải Ảnh
+                            <input type="file" accept="image/*" onchange="handleNewProductImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div id="new-prod-img-preview-wrap" class="hidden mt-2 flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                        <img id="new-prod-img-preview" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-slate-300">
+                        <span class="text-xs text-emerald-700 font-semibold">Ảnh đã sẵn sàng lưu &amp; đồng bộ!</span>
+                    </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAddProductModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-semibold">Hủy</button>
@@ -725,30 +735,30 @@ function formatSheetHeader(sh, headers, bgColor) {
 function khoiTaoBangMau() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var configs = [
-    {
-      name: 'BaoCao_TongQuan',
-      color: '#065f46',
-      headers: ['CHỈ TIÊU TÀI CHÍNH & KHO VẬN', 'GIÁ TRỊ HIỆN TẠI', 'CÔNG THỨC TỰ ĐỘNG', 'GHI CHÚ']
-    },
-    {
-      name: 'HangHoa_TonKho',
-      color: '#0f172a',
-      headers: ['Mã SKU', 'Tên Thiết Bị / Khóa / Camera', 'Danh Mục', 'Giá Nhập (₫)', 'Giá Bán (₫)', 'Tồn Kho', 'Đã Bán', 'Giá Trị Tồn (₫)', 'Trạng Thái Kho', 'Link Ảnh']
-    },
-    {
-      name: 'HoaDon_DoanhThu',
-      color: '#1e3a8a',
-      headers: ['Mã Hóa Đơn', 'Ngày Lập', 'Khách Hàng', 'Số Điện Thoại', 'Mã Số Thuế', 'Chi Tiết Thiết Bị', 'Tiền Hàng (₫)', 'Thuế VAT 8% (₫)', 'Tổng Thanh Toán (₫)', 'Hình Thức TT', 'Trạng Thái TT', 'Tiến Độ Lắp Đặt', 'Hạn Bảo Hành']
-    },
-    {
-      name: 'So_Thu_Chi',
-      color: '#7c2d12',
-      headers: ['Mã Phiếu', 'Ngày Ghi Sổ', 'Loại Phiếu', 'Nội Dung Diễn Giải', 'Số Tiền (₫)']
-    },
-    {
-      name: 'BaoHanh_LapDat',
-      color: '#4c1d95',
-      headers: ['Mã Hóa Đơn', 'Khách Hàng', 'Số Điện Thoại', 'Thiết Bị Đã Lắp', 'Kỹ Thuật Viên Phụ Trách', 'Ngày Hẹn Lắp', 'Ghi Chú Kỹ Thuật', 'Hạn Bảo Hành (24T)', 'Trạng Thái Kỹ Thuật']
+        shP.clearContents();
+      var pHeaders = ['Mã SKU', 'Tên Thiết Bị / Khóa / Camera', 'Danh Mục', 'Giá Nhập (₫)', 'Giá Bán (₫)', 'Tồn Kho', 'Đã Bán', 'Giá Trị Tồn (₫)', 'Trạng Thái Kho', 'Link Ảnh', 'Xem Trước Ảnh'];
+      formatSheetHeader(shP, pHeaders, '#0f172a');
+      if (data.products.length > 0) {
+        var pRows = data.products.map(function(p, idx) {
+          var rNum = idx + 2;
+          var imgVal = String(p.img || '');
+          var isHttp = imgVal.indexOf('http') === 0;
+          return [
+            p.sku, p.name, p.category, Number(p.cost || 0), Number(p.price || 0),
+            Number(p.stock || 0), Number(p.sold || 0),
+            '=D' + rNum + '*F' + rNum,
+            Number(p.stock || 0) <= 5 ? '⚠️ Sắp hết hàng' : '✅ Sẵn hàng',
+            isHttp ? imgVal : (imgVal ? '[Ảnh tải lên từ App]' : ''),
+            isHttp ? '=IMAGE(J' + rNum + ')' : ''
+          ];
+        });
+        shP.getRange(2, 1, pRows.length, pHeaders.length).setValues(pRows);
+        shP.getRange(2, 4, pRows.length, 2).setNumberFormat('#,##0');
+        shP.getRange(2, 8, pRows.length, 1).setNumberFormat('#,##0');
+        shP.setRowHeights(2, pRows.length, 54);
+      }
+      shP.autoResizeColumns(1, 10);
+      shP.setColumnWidth(11, 80);
     }
   ];
 
@@ -1272,7 +1282,13 @@ function doPost(e) {
                     <tr>
                         <td class="row-index">${idx + 1}</td>
                         <td class="text-center">
-                            <img src="${p.img || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${p.sku}" class="w-10 h-10 object-cover rounded-lg mx-auto border border-slate-200">
+                            <div class="relative w-11 h-11 mx-auto group">
+                                <img src="${p.img || fallbackImg}" onerror="this.src='${fallbackImg}'" alt="${p.sku}" class="w-11 h-11 object-cover rounded-lg border border-slate-200">
+                                <label title="Bấm để thay ảnh nhanh" class="absolute inset-0 bg-slate-900/60 text-white rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
+                                    <i data-lucide="camera" class="w-4 h-4"></i>
+                                    <input type="file" accept="image/*" onchange="handleQuickImageUpload(${p.id}, event)" class="hidden">
+                                </label>
+                            </div>
                         </td>
                         <td class="font-mono-num font-semibold text-xs text-slate-700">${p.sku}</td>
                         <td>
@@ -1314,6 +1330,60 @@ function doPost(e) {
             showToast(`Đã cập nhật ${item.sku} & đồng bộ!`);
         }
 
+        // Nén ảnh nhanh khi tải lên từ thiết bị để lưu nhẹ & đồng bộ mượt
+        function compressImageFile(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 240;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                    else if (h >= w && h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleQuickImageUpload(productId, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, (base64Data) => {
+                const item = products.find(p => p.id === productId);
+                if (!item) return;
+                item.img = base64Data;
+                saveCloudState();
+                renderInventoryTable();
+                renderPosProducts();
+                showToast(`Đã cập nhật nhanh hình ảnh cho ${item.sku} & đồng bộ!`);
+            });
+        }
+
+        let tempNewProductImage = '';
+        function handleNewProductImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, (base64Data) => {
+                tempNewProductImage = base64Data;
+                document.getElementById('new-prod-img').value = '';
+                const wrap = document.getElementById('new-prod-img-preview-wrap');
+                const preview = document.getElementById('new-prod-img-preview');
+                if (wrap && preview) {
+                    preview.src = base64Data;
+                    wrap.classList.remove('hidden');
+                }
+                showToast('Đã tải ảnh sản phẩm thành công!');
+            });
+        }
+
         function deleteProduct(id) {
             products = products.filter(p => p.id !== id);
             saveCloudState();
@@ -1326,6 +1396,7 @@ function doPost(e) {
 
         function handleAddProduct(e) {
             e.preventDefault();
+            const imgInputVal = document.getElementById('new-prod-img').value.trim();
             const newItem = {
                 id: Date.now(),
                 sku: document.getElementById('new-prod-sku').value.trim().toUpperCase(),
@@ -1335,8 +1406,11 @@ function doPost(e) {
                 price: Number(document.getElementById('new-prod-price').value),
                 stock: Number(document.getElementById('new-prod-stock').value),
                 sold: 0,
-                img: document.getElementById('new-prod-img').value.trim() || 'https://placehold.co/200x200/0f172a/10b981?text=HAI+LAN'
+                img: tempNewProductImage || imgInputVal || 'https://placehold.co/200x200/0f172a/10b981?text=HAI+LAN'
             };
+            tempNewProductImage = '';
+            const wrap = document.getElementById('new-prod-img-preview-wrap');
+            if (wrap) wrap.classList.add('hidden');
             products.unshift(newItem);
             saveCloudState();
             refreshAllUI();
@@ -2128,6 +2202,7 @@ function doPost(e) {
             syncAllToGoogleSheet, pullFromGoogleSheet, copyAppsScriptCode,
             openTaxModal, closeTaxModal, copyCompanyMST,
             renderInventoryTable, updateProductField, deleteProduct,
+            handleQuickImageUpload, handleNewProductImageUpload,
             openAddProductModal, closeAddProductModal, handleAddProduct,
             renderPosProducts, addToCart, updateCartQty, removeFromCart,
             clearCart, recalculateCart, createInvoice,
